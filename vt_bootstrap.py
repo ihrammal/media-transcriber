@@ -29,11 +29,13 @@ import sys
 import threading
 import traceback
 
-APP_NAME = "Accessible Video Transcriber"
+APP_NAME = "Accessible Media Transcriber"
+#: Data folder name used by versions 1.2 to 1.3.1; moved to APP_NAME once.
+PREVIOUS_APP_NAME = "Accessible Video Transcriber"
 LEGACY_APP_NAME = "VidTrans"
 APP_DISPLAY_NAME = "Accessible Media Transcriber"
-APP_VERSION = "1.3.1"
-LOG_FILENAME = "vidtrans.log"
+APP_VERSION = "1.4.0"
+LOG_FILENAME = "media-transcriber.log"
 MAX_LOG_BYTES = 1_000_000
 
 _installed = False
@@ -45,6 +47,15 @@ def app_data_dir() -> str:
     """Per-user writable data directory (never Program Files)."""
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     path = os.path.join(base, APP_NAME)
+    previous = os.path.join(base, PREVIOUS_APP_NAME)
+    if not os.path.isdir(path) and os.path.isdir(previous):
+        # Versions 1.2 to 1.3.1 used the old product name for this folder.
+        # Rename it once so settings, licence and downloaded models carry over;
+        # if Windows refuses (a file is in use), keep using the old folder.
+        try:
+            os.rename(previous, path)
+        except OSError:
+            return previous
     try:
         os.makedirs(path, exist_ok=True)
     except OSError:
@@ -71,7 +82,7 @@ def setup_runtime_dirs() -> str:
 
     Called once at startup, before any window opens: every ``tempfile`` call,
     every subprocess (ffmpeg) and every Hugging Face download then writes
-    under ``%LOCALAPPDATA%\\Accessible Video Transcriber`` instead of the
+    under ``%LOCALAPPDATA%\\Accessible Media Transcriber`` instead of the
     system temp folder, the user profile cache or the program folder.
     """
     data = app_data_dir()
@@ -143,8 +154,18 @@ class _LogFileStream:
 import io  # noqa: E402  (used by _LogFileStream.fileno)
 
 
+def _remove_legacy_logs() -> None:
+    """Versions before 1.4 wrote vidtrans.log; the log is now media-transcriber.log."""
+    for name in ("vidtrans.log", "vidtrans.log.old"):
+        try:
+            os.remove(os.path.join(app_data_dir(), name))
+        except OSError:
+            pass
+
+
 def _open_log_handle():
     path = log_path()
+    _remove_legacy_logs()
     try:
         if os.path.exists(path) and os.path.getsize(path) > MAX_LOG_BYTES:
             os.replace(path, path + ".old")
@@ -230,7 +251,7 @@ class _Tee:
 # ------------------------------------------------------------------- logging
 def configure_logging() -> None:
     root = logging.getLogger()
-    if getattr(root, "_vidtrans_configured", False):
+    if getattr(root, "_amt_configured", False):
         return
     root.setLevel(logging.INFO)
 
@@ -258,7 +279,7 @@ def configure_logging() -> None:
     for noisy in ("urllib3", "httpx", "httpcore", "huggingface_hub", "PIL", "matplotlib"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    root._vidtrans_configured = True  # type: ignore[attr-defined]
+    root._amt_configured = True  # type: ignore[attr-defined]
 
 
 # --------------------------------------------------------------- error hooks
@@ -302,7 +323,7 @@ def install_exception_hooks() -> None:
             return
         report = _write_crash_report(exc_type, exc_value, exc_tb)
         try:
-            logging.getLogger("vidtrans").exception("Unhandled exception")
+            logging.getLogger("amt").exception("Unhandled exception")
         except Exception:
             pass
         detail = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))[-1500:]
@@ -321,7 +342,7 @@ def install_exception_hooks() -> None:
     def _thread_hook(args):
         _write_crash_report(args.exc_type, args.exc_value, args.exc_traceback)
         try:
-            logging.getLogger("vidtrans").error(
+            logging.getLogger("amt").error(
                 "Thread %s crashed", args.thread, exc_info=(
                     args.exc_type, args.exc_value, args.exc_traceback
                 )
@@ -341,7 +362,7 @@ def install() -> None:
     install_streams()
     configure_logging()
     install_exception_hooks()
-    logging.getLogger("vidtrans").info(
+    logging.getLogger("amt").info(
         "%s %s starting (frozen=%s, python=%s)",
         APP_DISPLAY_NAME,
         APP_VERSION,

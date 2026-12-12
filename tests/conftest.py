@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for the Accessible Video Transcriber test suite.
+"""Shared pytest fixtures for the Accessible Media Transcriber test suite.
 
 The suite always runs head-less: Qt uses the ``offscreen`` platform and every
 test that touches the per-user profile works inside a throwaway folder, so a
@@ -34,7 +34,7 @@ def qapp():
 
 @pytest.fixture()
 def profile(tmp_path, monkeypatch):
-    """Redirect ``%LOCALAPPDATA%\\Accessible Video Transcriber`` into a temporary folder."""
+    """Redirect ``%LOCALAPPDATA%\\Accessible Media Transcriber`` into a temporary folder."""
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.delenv("HF_HOME", raising=False)
     import tempfile
@@ -82,3 +82,16 @@ def fake_secrets(monkeypatch):
         vt_secrets, "forget", lambda name: (store.pop(name, None) is not None) or True
     )
     return store
+
+
+@pytest.fixture(autouse=True)
+def fake_license_registry(monkeypatch):
+    """Keep the licence and trial records off the real Windows registry."""
+    import vt_license
+
+    values = {}
+    monkeypatch.setattr(vt_license, "_registry_get", lambda name: values.get(name, ""))
+    monkeypatch.setattr(vt_license, "_registry_set",
+                        lambda name, value: values.__setitem__(name, str(value)) or True)
+    monkeypatch.setattr(vt_license, "_registry_delete", lambda name: values.pop(name, None))
+    return values

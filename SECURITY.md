@@ -7,7 +7,7 @@ request or a social media post. Send an email to:
 
     iman.rammal@gmail.com
 
-Put the words "Vid-Trans security" in the subject line so it is noticed
+Put the words "Media Transcriber security" in the subject line so it is noticed
 quickly.
 
 Include what you did, what you expected, what happened, and which version you

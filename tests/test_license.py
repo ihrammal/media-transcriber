@@ -31,7 +31,20 @@ def test_agreement_versions_match_release():
 
 
 def test_installer_ships_both_licenses():
-    iss = io.open(ROOT / "installer" / "VidTrans.iss", encoding="utf-8").read()
+    iss = io.open(ROOT / "installer.iss", encoding="utf-8").read()
     assert "agreement_en.txt" in iss
     assert "agreement_ar.txt" in iss
     assert "LicenseFile" in iss
+
+
+def test_agreements_carry_the_current_contact_details():
+    current = ("iman.rammal@gmail.com", "https://www.youtube.com/@ihrammal", "https://t.me/ihrammal",
+               "https://www.facebook.com/sawaaccess", "https://x.com/ihrammal", "https://www.tiktok.com/@ihrammal")
+    retired = ("linkedin.com", "pretty.ammoona", "instagram.com", "x.com/imanrammal",
+               "Welcome2Sawa", "t.me/ImanSawa", "+974")
+    for lang in ("en", "ar"):
+        text = (ROOT / "resources" / ("agreement_" + lang + ".txt")).read_text(encoding="utf-8")
+        for value in current:
+            assert value in text, (lang, value)
+        for value in retired:
+            assert value not in text, (lang, value)

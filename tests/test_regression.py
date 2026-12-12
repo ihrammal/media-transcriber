@@ -21,7 +21,7 @@ def test_transcribe_done_does_not_crash(qapp, profile):
     """The exact crash from crash.log: t(..., lang=...) collides with tr()."""
     import srt
 
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
 
     window = MainWindow("en")
     try:
@@ -46,7 +46,7 @@ def test_set_a11y_saves_the_flag(qapp, profile, monkeypatch):
     """update() takes keyword flags only: update(**{...}), not update({...})."""
     import vt_a11y
 
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
 
     recorded = {}
     monkeypatch.setattr(vt_a11y, "update", lambda **flags: recorded.update(flags))
@@ -64,15 +64,15 @@ def test_no_translation_call_passes_lang_kwarg():
     import pathlib
 
     root = pathlib.Path(__file__).resolve().parents[1]
-    source = (root / "vid_trans_app.py").read_text(encoding="utf-8")
+    source = (root / "media_transcriber_app.py").read_text(encoding="utf-8")
     assert not re.search(r'\.t\(\s*"[^"]+"\s*,[^)]*?\blang\s*=', source, re.S)
 
 
 def test_transcribe_done_placeholder_is_language():
     import vt_i18n
-    import vid_trans_app
+    import media_transcriber_app
 
-    for table in (vid_trans_app.TR, vt_i18n.TR):
+    for table in (media_transcriber_app.TR, vt_i18n.TR):
         for lang in ("en", "ar"):
             text = table[lang]["msg_transcribe_done"]
             assert "{language}" in text, (lang, text)
@@ -142,7 +142,7 @@ def test_main_routes_the_e2e_flag():
     """The shipped executable must expose the --e2e hook before Qt starts."""
     from pathlib import Path
 
-    source = Path("vid_trans_app.py").read_text(encoding="utf-8")
+    source = Path("media_transcriber_app.py").read_text(encoding="utf-8")
     hook = source.find('sys.argv[1] == "--e2e"')
     assert hook != -1, "the --e2e flag must be handled in main()"
     window = source.find("app = QApplication(sys.argv)")

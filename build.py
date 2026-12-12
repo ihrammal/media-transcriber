@@ -1,4 +1,4 @@
-"""build.py -- build the one and only Accessible Video Transcriber executable.
+"""build.py -- build the one and only Accessible Media Transcriber executable.
 
     python build.py              build everything and verify it
     python build.py --fast       skip the frozen self tests
@@ -8,10 +8,10 @@
 
 What it does, in order:
 
-1. ``VidTrans.spec``  -> dist\\AccessibleVideoTranscriber\\   the application
-   (folder build: AccessibleVideoTranscriber.exe, _internal\\, ffmpeg.exe,
+1. ``MediaTranscriber.spec``  -> dist\\AccessibleMediaTranscriber\\   the application
+   (folder build: AccessibleMediaTranscriber.exe, _internal\\, ffmpeg.exe,
    models\\ and the help folder)
-2. ``installer.iss``  -> installer_output\\AccessibleVideoTranscriber_Setup_<version>.exe
+2. ``installer.iss``  -> installer_output\\AccessibleMediaTranscriber_Setup_<version>.exe
    the wizard-style installer (licence, folder, shortcuts, post-install
    launch, removal of the old 1.1 copy) -- this is the one setup file that
    ships.
@@ -22,7 +22,7 @@ What it does, in order:
 ``dist`` therefore holds the application folder and ``installer_output`` the
 one setup file the user receives.  ``--qt-setup`` additionally builds the
 older Qt based installer
-(``VidTransSetup.spec`` -> ``dist/AccessibleVideoTranscriberSetup-<version>-Qt.exe``) for
+(``MediaTranscriberSetup.spec`` -> ``dist/AccessibleMediaTranscriberSetup-<version>-Qt.exe``) for
 comparison; it is never produced by default.
 """
 
@@ -33,13 +33,14 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST_DIR = os.path.join(ROOT, "dist")
 # PyInstaller's COLLECT name appends this folder to the distpath; the spec
-# and installer.iss both pack dist\AccessibleVideoTranscriber.
-APP_DIR = os.path.join(DIST_DIR, "AccessibleVideoTranscriber")
+# and installer.iss both pack dist\AccessibleMediaTranscriber.
+APP_DIR = os.path.join(DIST_DIR, "AccessibleMediaTranscriber")
 OUTPUT_DIR = os.path.join(ROOT, "installer_output")
 UNINSTALL_DIR = os.path.join(ROOT, "build", "uninstaller")
 PAYLOAD_DIR = os.path.join(ROOT, "build", "payload")
@@ -159,12 +160,16 @@ def compile_inno(version: str) -> str | None:
     say("2/3 Inno Setup -> installer_output\\AccessibleMediaTranscriber_Setup_%s.exe" % version)
     iscc = find_iscc()
     print("> %s" % iscc, flush=True)
-    code = subprocess.call([iscc, "/Qp", script], cwd=ROOT)
-    if code != 0:
-        raise SystemExit("Inno Setup failed (exit %d)" % code)
-    target = os.path.join(OUTPUT_DIR, "AccessibleMediaTranscriber_Setup_%s.exe" % version)
-    if not os.path.isfile(target):
-        raise SystemExit("Inno Setup did not produce " + target)
+    filename = "AccessibleMediaTranscriber_Setup_%s.exe" % version
+    target = os.path.join(OUTPUT_DIR, filename)
+    with tempfile.TemporaryDirectory(prefix="inno-", dir=OUTPUT_DIR) as staging:
+        code = subprocess.call([iscc, "/Qp", "/O" + staging, script], cwd=ROOT)
+        if code != 0:
+            raise SystemExit("Inno Setup failed (exit %d)" % code)
+        candidate = os.path.join(staging, filename)
+        if not os.path.isfile(candidate):
+            raise SystemExit("Inno Setup did not produce " + filename)
+        os.replace(candidate, target)
     print("installer: %.1f MB" % (os.path.getsize(target) / 1048576.0), flush=True)
     return target
 
@@ -176,7 +181,7 @@ def verify_inno(setup_exe: str) -> bool:
     app_name = "Accessible Media Transcriber"
     app_id = "{8F3A6C21-5B7D-4E94-A1C2-3D9E7F0B4A56}"
     uninstall_key = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\%s_is1" % app_id
-    target = os.path.join(TEMP, "Accessible Video Transcriber-Inno")
+    target = os.path.join(TEMP, "Accessible Media Transcriber-Inno")
     log_file = os.path.join(TEMP, "inno.log")
     # Inno exits immediately when it cannot open the log file, so the
     # verification folder has to exist before the silent install starts.
@@ -225,7 +230,7 @@ def verify_inno(setup_exe: str) -> bool:
         shutil.rmtree(target)
     proc = subprocess.run(
         [setup_exe, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER",
-         "/DIR=" + target, "/TASKS=startmenuicon,desktopicon", "/LOG=" + log_file],
+         "/DIR=" + target, "/TASKS=startmenuicon,desktopicon,offline,offline\\base", "/LOG=" + log_file],
         capture_output=True, text=True, timeout=1800,
     )
     print("install exit:", proc.returncode)
@@ -233,7 +238,7 @@ def verify_inno(setup_exe: str) -> bool:
         print("setup output:", (proc.stdout or "").strip()[-800:])
         print("setup error:", (proc.stderr or "").strip()[-800:])
 
-    exe = os.path.join(target, "AccessibleVideoTranscriber.exe")
+    exe = os.path.join(target, "AccessibleMediaTranscriber.exe")
     reg = registry()
     before = len(links())
     checks = [
@@ -289,7 +294,7 @@ def verify_installer(setup_exe: str) -> bool:
     """Install into a throwaway folder and check what the user's machine sees."""
     import vt_install
 
-    target = os.path.join(TEMP, "Accessible Video Transcriber")
+    target = os.path.join(TEMP, "Accessible Media Transcriber")
     shutil.rmtree(target, ignore_errors=True)
     os.makedirs(target, exist_ok=True)
 
@@ -360,12 +365,9 @@ def main(argv=None) -> int:
             if name.lower().endswith(".exe"):
                 os.remove(os.path.join(DIST_DIR, name))
     os.makedirs(OUTPUT_DIR, exist_ok=True)
-    for name in os.listdir(OUTPUT_DIR):
-        if name.lower().endswith(".exe"):
-            os.remove(os.path.join(OUTPUT_DIR, name))
 
-    say("1/3 application -> dist\\AccessibleVideoTranscriber\\AccessibleVideoTranscriber.exe")
-    freeze("VidTrans.spec", os.path.join(ROOT, "build", "work-app"), DIST_DIR)
+    say("1/3 application -> dist\\AccessibleMediaTranscriber\\AccessibleMediaTranscriber.exe")
+    freeze("MediaTranscriber.spec", os.path.join(ROOT, "build", "work-app"), DIST_DIR)
     app_exe = first_exe(APP_DIR)
     print("application: %.1f MB" % (os.path.getsize(app_exe) / 1048576.0))
     if run([sys.executable, os.path.join(ROOT, "tests", "verify_packaged_sources.py"), app_exe]) != 0:
@@ -400,16 +402,16 @@ def main(argv=None) -> int:
         uninstaller_exe = first_exe(UNINSTALL_DIR)
         shutil.rmtree(PAYLOAD_DIR, ignore_errors=True)
         os.makedirs(PAYLOAD_DIR, exist_ok=True)
-        for source, name in ((app_exe, "AccessibleVideoTranscriber.exe.lzma"), (uninstaller_exe, "unins000.exe.lzma")):
+        for source, name in ((app_exe, "AccessibleMediaTranscriber.exe.lzma"), (uninstaller_exe, "unins000.exe.lzma")):
             size = compress(source, os.path.join(PAYLOAD_DIR, name))
             print("%s -> %.1f MB" % (name, size / 1048576.0))
         freeze(
-            "VidTransSetup.spec",
+            "MediaTranscriberSetup.spec",
             os.path.join(ROOT, "build", "work-setup"),
             os.path.join(ROOT, "build", "dist-setup"),
         )
         built = first_exe(os.path.join(ROOT, "build", "dist-setup"))
-        shutil.move(built, os.path.join(DIST_DIR, "AccessibleVideoTranscriberSetup-%s-Qt.exe" % version))
+        shutil.move(built, os.path.join(DIST_DIR, "AccessibleMediaTranscriberSetup-%s-Qt.exe" % version))
         shutil.rmtree(os.path.join(ROOT, "build", "dist-setup"), ignore_errors=True)
 
     if fast:

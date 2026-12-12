@@ -8,17 +8,17 @@ from PySide6.QtTest import QTest
 
 
 def test_unfinished_transcript_survives_restart(qapp, profile, monkeypatch):
-    import vid_trans_app
+    import media_transcriber_app
     import vt_session
-    first = vid_trans_app.MainWindow("ar")
+    first = media_transcriber_app.MainWindow("ar")
     first.video_path = str(profile / "تسجيل.mp3")
     first.subtitles = [srt.Subtitle(1, timedelta(seconds=2), timedelta(seconds=4), "النص الأصلي")]
     first.editor.setPlainText("[00:00:02,000 --> 00:00:04,000] تعديل غير محفوظ — edited")
     first.save_recovery()
     recovered = json.loads(open(vt_session.path(), encoding="utf-8").read())
     assert "api_key" not in str(recovered)
-    second = vid_trans_app.MainWindow("ar")
-    monkeypatch.setattr(vid_trans_app.QMessageBox, "question", lambda *args, **kwargs: vid_trans_app.QMessageBox.StandardButton.Yes)
+    second = media_transcriber_app.MainWindow("ar")
+    monkeypatch.setattr(media_transcriber_app.QMessageBox, "question", lambda *args, **kwargs: media_transcriber_app.QMessageBox.StandardButton.Yes)
     second.offer_recovery()
     assert second.editor.toPlainText() == first.editor.toPlainText()
     assert second.video_path == first.video_path
@@ -30,7 +30,7 @@ def test_unfinished_transcript_survives_restart(qapp, profile, monkeypatch):
 
 
 def test_language_switch_preserves_edits(qapp, profile):
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     window = MainWindow("en")
     window.subtitles = [srt.Subtitle(1, timedelta(0), timedelta(seconds=2), "Original")]
     window.populate_editor()
@@ -42,7 +42,7 @@ def test_language_switch_preserves_edits(qapp, profile):
 
 def test_disabling_recovery_clears_private_copy(qapp, profile):
     import vt_session
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     from vt_settings import SettingsDialog
     window = MainWindow("en")
     window.editor.setPlainText("Private unfinished transcript")
@@ -59,7 +59,7 @@ def test_disabling_recovery_clears_private_copy(qapp, profile):
 
 
 def test_close_retains_an_active_worker(qapp, profile, monkeypatch):
-    import vid_trans_app
+    import media_transcriber_app
     from PySide6.QtGui import QCloseEvent
     class Worker:
         interrupted = False
@@ -69,12 +69,12 @@ def test_close_retains_an_active_worker(qapp, profile, monkeypatch):
             self.interrupted = True
         def wait(self, milliseconds):
             return False
-    window = vid_trans_app.MainWindow("en")
+    window = media_transcriber_app.MainWindow("en")
     window.announce = lambda *args, **kwargs: None
     worker = Worker()
     window.worker_thread = worker
-    monkeypatch.setattr(vid_trans_app.QMessageBox, "exec", lambda box: 0)
-    monkeypatch.setattr(vid_trans_app.QMessageBox, "clickedButton", lambda box: box.buttons()[0])
+    monkeypatch.setattr(media_transcriber_app.QMessageBox, "exec", lambda box: 0)
+    monkeypatch.setattr(media_transcriber_app.QMessageBox, "clickedButton", lambda box: box.buttons()[0])
     event = QCloseEvent()
     window.closeEvent(event)
     assert worker.interrupted
@@ -86,7 +86,7 @@ def test_close_retains_an_active_worker(qapp, profile, monkeypatch):
 
 def test_large_text_scrolls_and_is_remembered(qapp, profile):
     from PySide6.QtWidgets import QScrollArea
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     from vt_settings import SettingsDialog
     import vt_prefs
     window = MainWindow("en")
@@ -126,7 +126,7 @@ def wait_for_queue(dialog):
 
 def test_batch_exports_continues_after_failure_and_never_overwrites(qapp, profile, monkeypatch):
     import vt_batch
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     monkeypatch.setattr(vt_batch, "TranscriptionThread", FakeTranscriber)
     parent = MainWindow("en")
     parent.announce = lambda *args, **kwargs: None
@@ -157,7 +157,7 @@ def test_batch_exports_continues_after_failure_and_never_overwrites(qapp, profil
 
 def test_closing_active_queue_stops_without_destroying_worker(qapp, profile, monkeypatch):
     import vt_batch
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     started = []
     class SlowTranscriber(FakeTranscriber):
         def run(self):

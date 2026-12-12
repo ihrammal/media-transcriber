@@ -1,4 +1,4 @@
-# Vid-Trans runtime dependencies (Python 3.11 - 3.14, Windows)
+# Accessible Media Transcriber runtime dependencies (Python 3.11 - 3.14, Windows)
 # Every version below is pinned with == so a fresh install reproduces the
 # program exactly as it was tested.
 

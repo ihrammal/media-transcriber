@@ -2,8 +2,8 @@
 """vt_migrate.py -- one-time import of the version 1.1 data folders.
 
 Version 1.1 kept its per-user data in ``%LOCALAPPDATA%\\VidTrans`` and the
-Whisper model cache in ``%USERPROFILE%\\.cache\\huggingface``.  Version 1.2
-keeps everything under ``%LOCALAPPDATA%\\Accessible Video Transcriber``.  On
+Whisper model cache in ``%USERPROFILE%\\.cache\\huggingface``.  Version 1.4
+keeps everything under ``%LOCALAPPDATA%\\Accessible Media Transcriber``.  On
 the first start after an upgrade :func:`migrate_once` copies the old files
 into the new folder, under these rules:
 
@@ -26,7 +26,7 @@ import logging
 import os
 import shutil
 
-log = logging.getLogger("vidtrans.migrate")
+log = logging.getLogger("amt.migrate")
 
 MARKER_NAME = "migrated_from_1_1.json"
 

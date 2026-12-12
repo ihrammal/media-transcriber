@@ -23,7 +23,7 @@ import logging
 import os
 from ctypes import wintypes
 
-log = logging.getLogger("vidtrans.secrets")
+log = logging.getLogger("amt.secrets")
 
 CRED_TYPE_GENERIC = 1
 CRED_PERSIST_ENTERPRISE = 3

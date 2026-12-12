@@ -21,7 +21,7 @@ from faster_whisper import WhisperModel
 import srt
 from vt_workers import TranscriptionThread, RenderThread, probe_video
 from vt_render import FONT_PATH
-from vid_trans_app import MainWindow
+from media_transcriber_app import MainWindow
 import vt_secrets
 
 # Local validation must never touch the author's real Windows credential store.

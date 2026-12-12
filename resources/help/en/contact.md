@@ -11,11 +11,12 @@ Iman Rammal
 
 Email: iman.rammal@gmail.com
 
+- Project page: https://github.com/ihrammal/media-transcriber
 - YouTube: https://www.youtube.com/@ihrammal
 - Telegram: https://t.me/ihrammal
-- Facebook: https://www.facebook.com/ihrammal
+- Facebook: https://www.facebook.com/sawaaccess
 - X: https://x.com/ihrammal
-- TikTok: https://tiktok.com/ihrammal
+- TikTok: https://www.tiktok.com/@ihrammal
 
 ## Before you write
 

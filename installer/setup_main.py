@@ -1,16 +1,16 @@
-"""setup_main.py -- the Accessible Video Transcriber setup program (AccessibleVideoTranscriberSetup.exe).
+"""setup_main.py -- the Accessible Media Transcriber setup program (AccessibleMediaTranscriberSetup.exe).
 
 This is the single executable the user receives.  It carries the compressed
-``AccessibleVideoTranscriber.exe`` inside itself, shows the same welcome and installation screens
+``AccessibleMediaTranscriber.exe`` inside itself, shows the same welcome and installation screens
 as the application (``vt_setup.SetupWizard``) and then installs the application,
 its shortcuts and its Add/Remove-Programs entry.
 
 Command line::
 
-    AccessibleVideoTranscriberSetup.exe                 normal, interactive installation
-    AccessibleVideoTranscriberSetup.exe --install DIR   silent installation, no wizard
-    AccessibleVideoTranscriberSetup.exe --selftest [F]  write a report about the payload
-    AccessibleVideoTranscriberSetup.exe /?              usage
+    AccessibleMediaTranscriberSetup.exe                 normal, interactive installation
+    AccessibleMediaTranscriberSetup.exe --install DIR   silent installation, no wizard
+    AccessibleMediaTranscriberSetup.exe --selftest [F]  write a report about the payload
+    AccessibleMediaTranscriberSetup.exe /?              usage
 
 Nothing but Windows itself is required on the target machine: no Python, no
 administrator account and no internet connection.
@@ -29,7 +29,7 @@ for _path in (ROOT, HERE):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-PAYLOAD_NAME = "AccessibleVideoTranscriber.exe"
+PAYLOAD_NAME = "AccessibleMediaTranscriber.exe"
 UNINSTALLER_NAME = "unins000.exe"
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 DETACHED_PROCESS = 0x00000008
@@ -46,7 +46,7 @@ def _payload_root() -> str:
 
 
 def payload_archive() -> str:
-    return os.path.join(_payload_root(), "AccessibleVideoTranscriber.exe.lzma")
+    return os.path.join(_payload_root(), "AccessibleMediaTranscriber.exe.lzma")
 
 
 def uninstaller_archive() -> str:
@@ -54,7 +54,7 @@ def uninstaller_archive() -> str:
 
 
 def install_payload(destination: str, progress=None) -> str:
-    """Unpack AccessibleVideoTranscriber.exe into ``destination`` and return the final path."""
+    """Unpack AccessibleMediaTranscriber.exe into ``destination`` and return the final path."""
     import vt_install
 
     return vt_install.unpack_payload(payload_archive(), destination, progress=progress)

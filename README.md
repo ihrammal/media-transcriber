@@ -11,7 +11,7 @@ coverage and the remaining reader-specific checks.
 
 ## What it does
 
-Version 1.3.1 supports audio and video, batch transcription, recovery of unfinished
+Version 1.4.0 supports audio and video, batch transcription, recovery of unfinished
 transcripts, adjustable text size, and optional welcome and farewell messages
 that close within three seconds. Preferences share one tabbed window (Ctrl+,).
 General, Speech and translation, API keys, and Accessibility pages work with
@@ -49,6 +49,30 @@ offers Check for Updates (Ctrl+U), the detailed topic files under
 `resources\help`, and Open Log Folder (Ctrl+Shift+V).
 Report a Problem (Ctrl+Shift+B) offers email to iman.rammal@gmail.com,
 copying the address, or GitHub reporting. Email opens a draft for review.
+
+## Pro edition and free trial
+
+Version 1.4.0 adds an optional Pro edition inside the same program. Everything
+above stays free, with no time limit. The Pro menu (Alt+P) adds:
+
+- Export to WebVTT, Word (.docx), accessible HTML, CSV and JSON, several
+  formats in one step (Ctrl+Shift+F).
+- Find and replace in the transcript (Ctrl+F, Ctrl+H, F3, Shift+F3).
+- A glossary of names and terms for better recognition, with automatic
+  corrections after every transcription and translation (Ctrl+Shift+K).
+- Shift all timings (Ctrl+J) and reformat captions to a line length,
+  splitting long captions (Ctrl+L).
+- Caption style for rendered video: size, colour, background, position
+  (Ctrl+Shift+O).
+- Caption check and statistics: reading speed, duration, line length and
+  overlaps (Ctrl+Shift+I).
+- Batch transcription that also applies corrections and saves Pro formats.
+
+Every Pro item can be tried free for 14 days: choose any Pro item, or open
+Pro licence and trial with Ctrl+F12. After buying, paste the licence key in
+the same window. Keys are checked on the computer; nothing is sent anywhere.
+Licence keys are made with a separate key generator that is not part of
+this repository.
 
 ## Who it is for
 
@@ -96,11 +120,29 @@ finds an older 1.1 installation and offers to remove it; your settings,
 sounds and downloaded models are kept.
 
 Settings, logs, temporary files and downloaded models live together in
-`%LOCALAPPDATA%\Accessible Video Transcriber`, which is writable for normal
+`%LOCALAPPDATA%\Accessible Media Transcriber`, which is writable for normal
 users. Nothing is written next to the program.
 
 The compiled program and the installer are shared through GitHub Releases,
 not through the source code in this repository.
+
+### If Windows shows a warning
+
+The installer is not yet digitally signed, so Windows SmartScreen may say
+"Windows protected your PC". Check that you downloaded `AccessibleMediaTranscriber_Setup_<version>.exe` from this
+GitHub page, then choose **More info** and **Run anyway**. Setup needs
+Windows 10 or 11 (64-bit) and does not need an administrator account when you choose **Install for me only**.
+If the file is blocked, right-click it, choose **Properties**, tick **Unblock**
+and choose **OK**.
+
+### إذا ظهر تحذير من Windows
+
+المثبّت غير موقّع رقميًا بعد، لذلك قد يعرض Windows SmartScreen رسالة
+«Windows protected your PC». تأكد من أنك نزّلت الملف `AccessibleMediaTranscriber_Setup_<version>.exe` من صفحة GitHub
+هذه، ثم اختر **More info** (مزيد من المعلومات) ثم **Run anyway** (تشغيل على أي حال).
+يحتاج مفرّغ الوسائط الميسّر إلى Windows 10 أو 11 بنظام 64 بت، ولا يحتاج إلى حساب مسؤول عند اختيار التثبيت لك وحدك (Install for me only).
+إذا كان الملف محظورًا فانقر عليه بزر الفأرة الأيمن واختر **خصائص**، وحدد
+**إلغاء الحظر** ثم اختر **موافق**.
 
 ## Run from source
 
@@ -110,7 +152,7 @@ Open a terminal in this folder, then:
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python vid_trans_app.py
+python media_transcriber_app.py
 ```
 
 `requirements.txt` pins every library to the exact version the program was
@@ -170,10 +212,10 @@ build.bat --test       run the pytest suite only
 
 Outputs:
 
-`dist\AccessibleVideoTranscriber\AccessibleVideoTranscriber.exe` is the
+`dist\AccessibleMediaTranscriber\AccessibleMediaTranscriber.exe` is the
 application.
 
-`installer_output\AccessibleVideoTranscriber_Setup_<version>.exe` is the
+`installer_output\AccessibleMediaTranscriber_Setup_<version>.exe` is the
 installer.
 
 The installer ships the `models\tiny`, `models\base` and `models\small` recognition models, a standalone
@@ -204,6 +246,8 @@ Ctrl+, settings
 Ctrl+Shift+A accessibility settings
 
 Ctrl+Shift+V open the log folder
+
+Ctrl+F12 Pro licence and trial
 
 Ctrl+Q exit
 
@@ -280,6 +324,6 @@ Email: iman.rammal@gmail.com
 
 - YouTube: https://www.youtube.com/@ihrammal
 - Telegram: https://t.me/ihrammal
-- Facebook: https://www.facebook.com/ihrammal
+- Facebook: https://www.facebook.com/sawaaccess
 - X: https://x.com/ihrammal
-- TikTok: https://tiktok.com/ihrammal
+- TikTok: https://www.tiktok.com/@ihrammal

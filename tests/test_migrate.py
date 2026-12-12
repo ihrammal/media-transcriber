@@ -19,7 +19,7 @@ import pytest
 import vt_migrate
 
 REAL_LEGACY = Path(os.environ.get("LOCALAPPDATA") or "") / "VidTrans"
-NEW_FOLDER_NAME = "Accessible Video Transcriber"
+NEW_FOLDER_NAME = "Accessible Media Transcriber"
 
 
 def _digest(path: Path) -> str:
@@ -202,3 +202,19 @@ def test_every_settings_path_lives_in_the_new_folder(profile):
     assert NEW_FOLDER_NAME in str(vt_bootstrap.log_path())
     assert "VidTrans" not in str(vt_a11y.settings_path())
     assert "VidTrans" not in str(vt_prefs.prefs_path())
+
+
+def test_previous_data_folder_is_renamed_to_the_product_name(tmp_path, monkeypatch):
+    """1.2-1.3.1 used "Accessible Video Transcriber"; 1.4 renames it once."""
+    import vt_bootstrap
+
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    old = tmp_path / vt_bootstrap.PREVIOUS_APP_NAME
+    old.mkdir()
+    (old / "license.json").write_text("{}", encoding="utf-8")
+
+    folder = Path(vt_bootstrap.app_data_dir())
+
+    assert folder == tmp_path / "Accessible Media Transcriber"
+    assert (folder / "license.json").is_file()
+    assert not old.exists()

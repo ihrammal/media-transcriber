@@ -1,6 +1,6 @@
 """vt_prefs.py -- user preferences: transcription / translation engine, model, API keys.
 
-The file lives next to the rest of the per-user data (``%LOCALAPPDATA%\\Accessible Video Transcriber``)
+The file lives next to the rest of the per-user data (``%LOCALAPPDATA%\\Accessible Media Transcriber``)
 so it survives upgrades and is deleted by the uninstaller.  Everything here is
 standard library only: the settings screen must be able to open even when the
 optional speech or network packages are missing.
@@ -34,7 +34,7 @@ import logging
 import os
 import tempfile
 
-log = logging.getLogger("vidtrans.prefs")
+log = logging.getLogger("amt.prefs")
 
 ENGINES = ("local", "openai", "groq", "gemini")
 API_ENGINES = ("openai", "groq", "gemini")

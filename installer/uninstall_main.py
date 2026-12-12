@@ -1,4 +1,4 @@
-"""uninstall_main.py -- the Accessible Video Transcriber uninstaller (unins000.exe).
+"""uninstall_main.py -- the Accessible Media Transcriber uninstaller (unins000.exe).
 
 Deliberately tiny and dependency free: ctypes and the Win32 API only, so the
 file that has to disappear last is a few hundred kilobytes and does not need
@@ -23,7 +23,7 @@ import sys
 
 APP_NAME = "Accessible Media Transcriber"
 PUBLISHER = "Iman Rammal"
-FOLDER_NAME = "Accessible Video Transcriber"
+FOLDER_NAME = APP_NAME
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\VidTrans"
 DATA_FOLDER = "VidTrans"
 

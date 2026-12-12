@@ -23,9 +23,9 @@ import winreg
 APP_DISPLAY_NAME = "Accessible Media Transcriber"
 PUBLISHER = "Iman Rammal"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\VidTrans"
-PAYLOAD_NAME = "AccessibleVideoTranscriber.exe"
+PAYLOAD_NAME = "AccessibleMediaTranscriber.exe"
 UNINSTALLER_NAME = "unins000.exe"
-START_MENU_FOLDER = "Accessible Video Transcriber"
+START_MENU_FOLDER = APP_DISPLAY_NAME
 
 CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 MOVEFILE_DELAY_UNTIL_REBOOT = 0x00000004
@@ -50,7 +50,7 @@ def app_data_dir() -> str:
         return vt_bootstrap.app_data_dir()
     except Exception:
         base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-        path = os.path.join(base, "Accessible Video Transcriber")
+        path = os.path.join(base, "Accessible Media Transcriber")
         os.makedirs(path, exist_ok=True)
         return path
 
@@ -107,13 +107,13 @@ def model_is_local(model_name: str = "base") -> bool:
 def default_install_dir() -> str:
     """Per-user Programs folder: writable without an administrator account."""
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "Programs", "Accessible Video Transcriber")
+    return os.path.join(base, "Programs", APP_DISPLAY_NAME)
 
 
 def portable_dir() -> str:
     """Folder used by the portable installation type."""
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    return os.path.join(base, "Accessible Video Transcriber-Portable")
+    return os.path.join(base, APP_DISPLAY_NAME + "-Portable")
 
 
 def _shell_folder(csidl: int) -> str:
@@ -398,7 +398,7 @@ def installed_version() -> str:
 def ffmpeg_exe() -> str:
     """The ffmpeg this machine should use.
 
-    A standalone ``ffmpeg.exe`` placed next to ``AccessibleVideoTranscriber.exe`` wins, then one
+    A standalone ``ffmpeg.exe`` placed next to ``AccessibleMediaTranscriber.exe`` wins, then one
     in ``bin\\`` under it.  The copy shipped inside the package by
     imageio-ffmpeg is only the fallback: it lives in the temporary extraction
     folder, so it disappears with every other temporary file and cannot be
@@ -647,7 +647,7 @@ def read_install_dir() -> str:
 
 
 def running_app_pids(install_dir: str) -> list:
-    """PIDs of a running AccessibleVideoTranscriber.exe (the uninstaller is ctypes only)."""
+    """PIDs of a running AccessibleMediaTranscriber.exe (the uninstaller is ctypes only)."""
     name = os.path.basename(install_exe(install_dir)).lower()
     pids = []
     try:

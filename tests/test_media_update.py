@@ -6,16 +6,16 @@ import pytest
 
 
 def test_translation_table_is_shared():
-    import vid_trans_app
+    import media_transcriber_app
     import vt_i18n
-    assert vid_trans_app.TR is vt_i18n.TR
+    assert media_transcriber_app.TR is vt_i18n.TR
     for language in ("en", "ar"):
-        assert vid_trans_app.tr(language, "btn_open") == vt_i18n.tr(language, "btn_open")
+        assert media_transcriber_app.tr(language, "btn_open") == vt_i18n.tr(language, "btn_open")
 
 
 @pytest.mark.parametrize("language", ["en", "ar"])
 def test_audio_selection_uses_localized_labels(qapp, profile, monkeypatch, language):
-    import vid_trans_app as app
+    import media_transcriber_app as app
     window = app.MainWindow(language)
     seen = []
     def choose(*args):
@@ -81,7 +81,7 @@ def test_farewell_checkbox_persists(qapp, profile, monkeypatch):
 
 
 def test_clean_exit_has_no_extra_confirmation(qapp, profile, monkeypatch):
-    import vid_trans_app as app
+    import media_transcriber_app as app
     from PySide6.QtGui import QCloseEvent
     window = app.MainWindow("en")
     monkeypatch.setattr(app.QMessageBox, "exec", lambda box: pytest.fail("Clean exit must not ask for confirmation"))
@@ -126,7 +126,7 @@ def test_api_does_not_invent_subtitle_timing():
 
 
 def test_status_announces_changes_once_and_preserves_editing_focus(qapp, profile, monkeypatch):
-    import vid_trans_app as app
+    import media_transcriber_app as app
     window = app.MainWindow("en")
     window.show()
     window.editor.setFocus()

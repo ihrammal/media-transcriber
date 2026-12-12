@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Accessibility preferences for the Accessible Video Transcriber.
+"""Accessibility preferences for Accessible Media Transcriber.
 
 Everything here is written so that the values can be read by a screen reader
 and changed with the keyboard alone: the settings are stored as simple
@@ -43,7 +43,7 @@ def settings_path():
     except Exception:
         folder = os.path.join(
             os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
-            "Accessible Video Transcriber",
+            "Accessible Media Transcriber",
         )
     try:
         os.makedirs(folder, exist_ok=True)
@@ -116,15 +116,15 @@ def apply_descriptions(root, enabled=None):
     for widget in [root, *root.findChildren(QWidget)]:
         description = widget.accessibleDescription()
         if description:
-            widget.setProperty("vidtrans_hint", description)
-        hint = widget.property("vidtrans_hint") or ""
+            widget.setProperty("amt_hint", description)
+        hint = widget.property("amt_hint") or ""
         widget.setAccessibleDescription(hint if enabled else "")
         # Qt can expose a tooltip as the description when the explicit
         # description is empty. Suppress both routes when hints are disabled.
         tooltip = widget.toolTip()
         if tooltip:
-            widget.setProperty("vidtrans_tooltip", tooltip)
-        tooltip = widget.property("vidtrans_tooltip") or ""
+            widget.setProperty("amt_tooltip", tooltip)
+        tooltip = widget.property("amt_tooltip") or ""
         widget.setToolTip(tooltip if enabled else "")
 
 
@@ -147,7 +147,7 @@ def build_dialog(parent=None, lang="en"):
     )
 
     try:
-        from vid_trans_app import tr
+        from media_transcriber_app import tr
 
         def key_text(key, **kwargs):
             return tr(lang, key, **kwargs)
@@ -237,7 +237,7 @@ def open_dialog(parent=None, lang="en"):
         except Exception:  # noqa: BLE001
             logging.exception("could not apply accessibility settings")
         try:
-            from vid_trans_app import tr
+            from media_transcriber_app import tr
 
             parent.announce(tr(lang, "msg_settings_saved"))
         except Exception:  # noqa: BLE001 - announcing is best effort

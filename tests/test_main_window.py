@@ -7,9 +7,9 @@ import pytest
 
 @pytest.fixture()
 def window(qapp, profile):
-    import vid_trans_app
+    import media_transcriber_app
 
-    win = vid_trans_app.MainWindow("en")
+    win = media_transcriber_app.MainWindow("en")
     yield win
     win.deleteLater()
     qapp.processEvents()
@@ -292,11 +292,11 @@ def test_license_text_loads_in_both_languages(window):
 
 def test_model_status_is_plain_text(window, monkeypatch):
     import vt_install
-    import vid_trans_app
+    import media_transcriber_app
 
     boxes = []
     monkeypatch.setattr(
-        vid_trans_app.QMessageBox,
+        media_transcriber_app.QMessageBox,
         "information",
         staticmethod(lambda *a, **k: boxes.append((a[1], a[2]))),
     )
@@ -319,11 +319,11 @@ def test_accessibility_menu_opens_the_settings_dialog(window, monkeypatch):
 
 
 def test_copy_results_with_an_empty_transcript_is_reported(window, monkeypatch):
-    import vid_trans_app
+    import media_transcriber_app
 
     warnings = []
     monkeypatch.setattr(
-        vid_trans_app.QMessageBox,
+        media_transcriber_app.QMessageBox,
         "warning",
         staticmethod(lambda *a, **k: warnings.append(a)),
     )

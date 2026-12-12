@@ -3,7 +3,7 @@
 مفرّغ الوسائط الميسّر برنامج سطح مكتب ميسّر من إعداد إيمان رمّال لتفريغ الصوت والفيديو: يحوّل الكلام إلى نص ونصوص مصاحبة توضيحية، ويترجمه، ويتيح تحرير النص مباشرة، ثم إنشاء فيديو بالنصوص المصاحبة التوضيحية.
 
 ## الإصدار
-الإصدار 1.3.1.
+الإصدار 1.4.0.
 
 ## التصميم
 يوفّر البرنامج أسماء للأدوات، ورسائل حالة مرئية، واختصارات لوحة مفاتيح، ويدعم قارئات الشاشة عبر واجهة أتمتة ويندوز.
@@ -24,8 +24,9 @@
 
 البريد الإلكتروني: iman.rammal@gmail.com
 
+- صفحة المشروع: https://github.com/ihrammal/media-transcriber
 - يوتيوب: https://www.youtube.com/@ihrammal
 - تيليجرام: https://t.me/ihrammal
-- فيسبوك: https://www.facebook.com/ihrammal
+- فيسبوك: https://www.facebook.com/sawaaccess
 - إكس: https://x.com/ihrammal
-- تيك توك: https://tiktok.com/ihrammal
+- تيك توك: https://www.tiktok.com/@ihrammal

@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
-# VidTransSetup.spec -- the single executable handed to the user.
+# MediaTranscriberSetup.spec -- the single executable handed to the user.
 #
-# The compressed application (AccessibleVideoTranscriber.exe.lzma) and the compressed uninstaller
+# The compressed application (AccessibleMediaTranscriber.exe.lzma) and the compressed uninstaller
 # (unins000.exe.lzma) are produced by build.py in build/payload and added here
 # as data files; setup_main.py unpacks them during the installation.  The render
 # stack (ffmpeg, Pillow, MoviePy, faster-whisper) is deliberately NOT bundled a
@@ -79,7 +79,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='VidTransSetup',
+    name='MediaTranscriberSetup',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

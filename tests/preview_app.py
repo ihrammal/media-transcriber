@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root))
 os.environ["LOCALAPPDATA"] = str(root / "test-results" / "manual-profile")
 from PySide6.QtWidgets import QApplication
-from vid_trans_app import MainWindow
+from media_transcriber_app import MainWindow
 import vt_a11y
 import vt_secrets
 

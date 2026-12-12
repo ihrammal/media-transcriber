@@ -129,6 +129,9 @@ class BatchDialog(QDialog):
         self.engine, self.api_key, _ = choice
         self.model = prefs["whisper_model"] if self.engine == "local" else prefs[self.engine + "_model"]
         self.language = self.parent().language_combo.currentData()
+        import vt_pro_ui
+        # Pro: the glossary hint for every file in the queue ('' in Free).
+        self.initial_prompt = vt_pro_ui.glossary_prompt()
         try:
             self.destination = Path(tempfile.mkdtemp(prefix="batch-", dir=self.output_folder))
         except OSError as error:
@@ -180,7 +183,8 @@ class BatchDialog(QDialog):
         self._work_dir = Path(work)
         self.worker = TranscriptionThread(self.paths[self.index], "", self.language, work,
                                           model_name=self.model, lang=self.lang,
-                                          engine=self.engine, api_key=self.api_key)
+                                          engine=self.engine, api_key=self.api_key,
+                                          initial_prompt=getattr(self, "initial_prompt", ""))
         self.worker.completed.connect(self._completed)
         self.worker.failed.connect(self._failed)
         self.worker.finished.connect(self._finished)
@@ -194,14 +198,18 @@ class BatchDialog(QDialog):
         stem = "%03d_%s" % (self.index + 1, Path(self.paths[self.index]).stem[:80])
         text_path = self.destination / (stem + ".txt")
         subtitle_path = self.destination / (stem + ".srt")
+        import vt_pro_ui
         try:
+            # Pro: automatic corrections first, then every chosen Pro format.
+            subtitles, extras = vt_pro_ui.batch_extras(subtitles, str(self.destination), stem, detected)
             text_path.write_text("\n".join(sub.content for sub in subtitles) + "\n", encoding="utf-8")
             subtitle_path.write_text(srt.compose(subtitles), encoding="utf-8-sig")
         except OSError as error:
             self._failed(str(error))
             return
         self.report.append({"source": self.paths[self.index], "saved": True, "language": detected,
-                            "text": text_path.name, "subtitles": subtitle_path.name})
+                            "text": text_path.name, "subtitles": subtitle_path.name,
+                            "pro_formats": [Path(path).name for path in extras]})
         self._recorded = True
         self._state(self.index, self.t("batch_done"))
 

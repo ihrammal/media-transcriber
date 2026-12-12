@@ -1,4 +1,36 @@
-# Accessible Media Transcriber 1.3.1
+# Accessible Media Transcriber 1.4.0 — Pro edition
+
+## English — 1.4.0
+
+Everything in the free edition stays free. New in 1.4.0 is an optional Pro edition in the same program, with a 14-day free trial. All Pro items are in the new Pro menu (Alt+P); in the free edition each one explains itself and offers the trial.
+
+- Export to more formats (Ctrl+Shift+F): WebVTT, Word (.docx) with a Title heading, accessible HTML transcript, CSV and JSON, together with SRT and text, several at once.
+- Find and replace (Ctrl+F, Ctrl+H, F3, Shift+F3); the found line is read aloud and Replace all never changes timestamps.
+- Glossary and automatic corrections (Ctrl+Shift+K) for names and terms, used by local Whisper and the cloud engines.
+- Shift all timings (Ctrl+J), and line length with splitting of long captions (Ctrl+L).
+- Caption style for rendered video (Ctrl+Shift+O): size, colour, background and position.
+- Caption check and statistics (Ctrl+Shift+I): reading speed, duration, line length and overlap.
+- Batch transcription applies corrections and saves the chosen Pro formats.
+- Pro licence and trial window (Ctrl+F12): licence status, 14-day trial, key activation by paste or file, purchase. Keys are checked offline.
+- Fixes: download progress for Medium, Large v3 and Turbo models; the per-session working folder is removed on exit; Open Output Folder no longer crashes when Windows cannot open the folder; the HTML guide opens in Arabic for the Arabic interface; clearer focus outlines on text boxes and number fields.
+
+## العربية — 1.4.0
+
+كل ما في الإصدار المجاني يبقى مجانيًا. الجديد في 1.4.0 إصدار احترافي اختياري داخل البرنامج نفسه مع فترة تجريبية مجانية لمدة 14 يومًا. توجد كل العناصر الاحترافية في قائمة احترافي الجديدة (Alt+P)، وفي الإصدار المجاني يشرح كل عنصر نفسه ويعرض الفترة التجريبية.
+
+- التصدير إلى صيغ إضافية (Ctrl+Shift+F): ‏WebVTT ومستند Word بعنوان ونص HTML ميسّر وCSV وJSON، إلى جانب SRT والنص، بعدة صيغ معًا.
+- البحث والاستبدال (Ctrl+F وCtrl+H وF3 وShift+F3)؛ يُقرأ السطر الذي وُجدت فيه النتيجة، ولا يغيّر «استبدال الكل» التوقيتات.
+- مسرد المصطلحات والتصحيحات التلقائية (Ctrl+Shift+K) للأسماء والمصطلحات، يستخدمه Whisper المحلي والمحركات السحابية.
+- إزاحة كل التوقيتات (Ctrl+J)، وطول الأسطر مع تقسيم النصوص الطويلة (Ctrl+L).
+- نمط النصوص في الفيديو المُنتَج (Ctrl+Shift+O): الحجم واللون والخلفية والموضع.
+- فحص النصوص المصاحبة وإحصاءاتها (Ctrl+Shift+I): سرعة القراءة والمدة وطول السطر والتداخل.
+- تفريغ مجموعة ملفات يطبّق التصحيحات ويحفظ الصيغ الاحترافية المختارة.
+- نافذة الرخصة الاحترافية والفترة التجريبية (Ctrl+F12): حالة الترخيص والفترة التجريبية والتفعيل باللصق أو من ملف والشراء. يجري التحقق من المفاتيح دون اتصال.
+- إصلاحات: تقدّم تنزيل نماذج Medium وLarge v3 وTurbo؛ حذف مجلد العمل المؤقت عند الخروج؛ لم يعد فتح مجلد الإخراج يتسبب في توقف البرنامج؛ يفتح الدليل بالعربية مع الواجهة العربية؛ حدود تركيز أوضح لمربعات النص والأرقام.
+
+---
+
+# Previous release: Accessible Media Transcriber 1.3.1
 
 ## English — 1.3.1
 

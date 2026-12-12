@@ -1,6 +1,6 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem build.bat - one command build of the Vid-Trans application and installer.
+rem build.bat - one command build of the Accessible Media Transcriber application and installer.
 rem
 rem   build.bat            full build: exe, self test, Inno Setup installer
 rem   build.bat --fast     skip the self test and the installer verification
@@ -28,8 +28,8 @@ if not "%RC%"=="0" goto :failed
 
 echo.
 echo BUILD OK
-echo   application : dist\AccessibleVideoTranscriber\AccessibleVideoTranscriber.exe
-echo   installer   : installer_output\AccessibleVideoTranscriber_Setup_*.exe
+echo   application : dist\AccessibleMediaTranscriber\AccessibleMediaTranscriber.exe
+echo   installer   : installer_output\AccessibleMediaTranscriber_Setup_*.exe
 exit /b 0
 
 :tests

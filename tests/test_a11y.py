@@ -52,10 +52,10 @@ def test_dialog_in_arabic(qapp, profile):
 
 
 def test_apply_to_the_window(qapp, profile):
-    import vid_trans_app
+    import media_transcriber_app
 
     vt_a11y.save({**vt_a11y.DEFAULTS, "high_contrast": True, "simplified_layout": True})
-    window = vid_trans_app.MainWindow("en")
+    window = media_transcriber_app.MainWindow("en")
     try:
         vt_a11y.apply(window)
         window.show()
@@ -76,10 +76,10 @@ def test_apply_to_the_window(qapp, profile):
 
 
 def test_settings_survive_a_restart(qapp, profile):
-    import vid_trans_app
+    import media_transcriber_app
 
     vt_a11y.save({**vt_a11y.DEFAULTS, "large_focus": True})
-    window = vid_trans_app.MainWindow("en")
+    window = media_transcriber_app.MainWindow("en")
     try:
         qapp.processEvents()
         assert window.accessibility_settings["large_focus"] is True

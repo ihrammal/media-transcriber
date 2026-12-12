@@ -1,4 +1,4 @@
-"""vid_trans_app.py
+"""media_transcriber_app.py
 
 Accessible Windows 11 desktop application (PySide6 / WCAG 2.1 AA + Windows UI Automation)
 that transcribes video audio with faster-whisper, translates subtitles with deep-translator,
@@ -12,7 +12,7 @@ Install (Python 3.14 / Windows 11):
 
 Run:
 
-    python vid_trans_app.py
+    python media_transcriber_app.py
 
 Notes:
 - Uses moviepy 2.x (Python 3.14 + numpy 2 compatible). The 1.x `moviepy.editor`
@@ -30,7 +30,6 @@ import os
 import re
 import sys
 import tempfile
-import time
 import traceback
 from datetime import timedelta
 
@@ -167,7 +166,7 @@ def trim_subtitles(subtitles):
     ]
 
 
-from PySide6.QtCore import Qt, QThread, QTimer, Signal
+from PySide6.QtCore import Qt, QTimer
 
 from PySide6.QtGui import (
     QAction, QActionGroup, QFont, QIcon, QKeySequence, QShortcut,
@@ -200,216 +199,8 @@ from PySide6.QtWidgets import (
 )
 
 
-class ExtractAudioThread(QThread):
-    progress = Signal(int)
-    stages = Signal(str)
-    completed = Signal(str)
-    failed = Signal(str)
-
-    def __init__(self, video_path, audio_path, lang="en", parent=None):
-        super().__init__(parent)
-        self.video_path = video_path
-        self.audio_path = audio_path
-        self.lang = lang
-
-    def run(self):
-        from moviepy import VideoFileClip
-
-        try:
-            os.makedirs(os.path.dirname(self.audio_path), exist_ok=True)
-            self.stages.emit(tr(self.lang, "stage_extract"))
-            clip = VideoFileClip(self.video_path)
-            try:
-                clip.audio.write_audiofile(
-                    self.audio_path,
-                    fps=16000,
-                    nbytes=2,
-                    codec="pcm_s16le",
-                    logger=None,
-                )
-            finally:
-                if clip.audio is not None:
-                    try:
-                        clip.audio.close()
-                    except Exception:
-                        pass
-                clip.close()
-            self.progress.emit(100)
-            self.completed.emit(self.audio_path)
-        except Exception as exc:
-            self.failed.emit(tr(self.lang, "err_extract", msg=str(exc)))
-
-
-class TranscriptionThread(QThread):
-    progress = Signal(int)
-    stages = Signal(str)
-    completed = Signal(list, str, str)
-    failed = Signal(str)
-
-    def __init__(self, video_path, audio_path, language, temp_dir, lang="en", parent=None):
-        super().__init__(parent)
-        self.video_path = video_path
-        self.audio_path = audio_path
-        self.language = language
-        self.temp_dir = temp_dir
-        self.lang = lang
-
-    def _extract_audio(self):
-        from moviepy import VideoFileClip
-
-        os.makedirs(self.temp_dir, exist_ok=True)
-        target = os.path.join(self.temp_dir, "audio.wav")
-        if os.path.exists(target):
-            return target
-        self.stages.emit(tr(self.lang, "stage_extract2"))
-        clip = VideoFileClip(self.video_path)
-        try:
-            clip.audio.write_audiofile(
-                target,
-                fps=16000,
-                nbytes=2,
-                codec="pcm_s16le",
-                logger=None,
-            )
-        finally:
-            if clip.audio is not None:
-                try:
-                    clip.audio.close()
-                except Exception:
-                    pass
-            clip.close()
-        return target
-
-    def run(self):
-        try:
-            audio = self.audio_path or self._extract_audio()
-            if not os.path.exists(audio):
-                raise RuntimeError("Audio file does not exist")
-
-            from faster_whisper import WhisperModel
-
-            import vt_install
-
-            self.stages.emit(tr(self.lang, "stage_whisper"))
-            # Hand faster-whisper the model folder shipped with the program
-            # when there is one: a path skips its download step, so this path
-            # never touches the network.
-            local_base = vt_install.model_dir("base")
-            model = WhisperModel(local_base or "base", device="cpu", compute_type="int8")
-            language = None if self.language == "auto" else self.language
-            self.stages.emit(tr(self.lang, "stage_transcribing"))
-            segments, info = model.transcribe(
-                audio,
-                language=language,
-                beam_size=5,
-                vad_filter=True,
-                vad_parameters={"min_silence_duration_ms": 400},
-            )
-            subtitles = []
-            detected = info.language if info.language else "auto"
-            total_duration = float(info.duration or 1.0)
-            for seg in segments:
-                if self.isInterruptionRequested():
-                    break
-                text = (seg.text or "").strip()
-                if not text:
-                    continue
-                start = timedelta(seconds=float(seg.start))
-                end = timedelta(seconds=float(seg.end))
-                if end <= start:
-                    end = start + timedelta(milliseconds=120)
-                subtitles.append(
-                    srt.Subtitle(
-                        index=len(subtitles) + 1,
-                        start=start,
-                        end=end,
-                        content=text,
-                    )
-                )
-                pct = int((float(seg.end) / max(total_duration, 0.001)) * 100)
-                self.progress.emit(min(99, pct))
-            if subtitles:
-                last_end = subtitles[-1].end
-            else:
-                last_end = timedelta(seconds=1)
-            self.progress.emit(100)
-            self.completed.emit(subtitles, detected, audio)
-        except Exception as exc:
-            self.failed.emit(tr(self.lang, "err_transcribe", msg=str(exc)))
-
-
-class TranslationThread(QThread):
-    progress = Signal(int)
-    stages = Signal(str)
-    completed = Signal(list)
-    failed = Signal(str)
-
-    def __init__(self, subtitles, source, target, bilateral, lang="en", parent=None):
-        super().__init__(parent)
-        self.subtitles = subtitles
-        self.source = source
-        self.target = target
-        self.bilateral = bilateral
-        self.lang = lang
-
-    def _translate_line(self, line, source, target):
-        from deep_translator import GoogleTranslator
-
-        for attempt in range(3):
-            try:
-                result = GoogleTranslator(source=source, target=target).translate(line)
-                if result:
-                    return result.strip()
-            except Exception:
-                time.sleep(0.8 * (attempt + 1))
-        return None
-
-    def run(self):
-        try:
-            from deep_translator import GoogleTranslator
-
-            self.stages.emit(tr(self.lang, "stage_test_translator"))
-            probe = GoogleTranslator(source=self.source, target=self.target)
-            probe.translate("ok")
-            self.stages.emit(tr(self.lang, "stage_translating"))
-            output = []
-            total = max(len(self.subtitles), 1)
-            for idx, sub in enumerate(self.subtitles, start=1):
-                if self.isInterruptionRequested():
-                    break
-                lines = sub.content.splitlines()
-                if self.bilateral:
-                    if len(lines) >= 2:
-                        original = lines[0]
-                        translated = lines[-1]
-                    else:
-                        original = lines[0] if lines else ""
-                        translated = self._translate_line(original, "auto", self.target)
-                    new_content = "\n".join(
-                        part for part in (original, translated) if part
-                    )
-                else:
-                    combined = "\n".join(lines) if lines else ""
-                    translated = self._translate_line(combined, self.source, self.target)
-                    new_content = translated if translated else combined
-                output.append(
-                    srt.Subtitle(
-                        index=sub.index,
-                        start=sub.start,
-                        end=sub.end,
-                        content=new_content,
-                    )
-                )
-                self.progress.emit(min(99, int(idx / total * 100)))
-            self.progress.emit(100)
-            self.completed.emit(output)
-        except Exception as exc:
-            self.failed.emit(tr(self.lang, "err_translate", msg=str(exc)))
-
-
-# Keep the UI wired to the shared workers.  The older local worker classes
-# above are retained for compatibility with old bundled builds, but the shared
-# implementations handle more containers and provide actionable errors.
+# Background work (audio extraction, recognition, translation, rendering)
+# lives in vt_workers, which handles more containers and gives actionable errors.
 from vt_workers import (  # noqa: E402
     ExtractAudioThread,
     RenderThread,
@@ -442,7 +233,7 @@ class MainWindow(QMainWindow):
         self._help_dlg = None
         self.detected_language = "auto"
         self.worker_thread = None
-        self.temp_dir = tempfile.mkdtemp(prefix="vidtrans_")
+        self.temp_dir = tempfile.mkdtemp(prefix="amt_")
         self.high_contrast = False
         self._last_announced = -1
         self._text_map = []
@@ -497,9 +288,31 @@ class MainWindow(QMainWindow):
         self._recovery_timer.timeout.connect(self.save_recovery)
         self.editor.textChanged.connect(self._on_transcript_edited)
         self.update_recovery_preference()
+        # Extracted audio and render scratch files can be large: remove this
+        # session's working folder when the program closes.
+        app = QApplication.instance()
+        if app is not None:
+            app.aboutToQuit.connect(self._remove_temp_dir)
+
+    def _remove_temp_dir(self):
+        import shutil
+
+        if self.temp_dir and os.path.isdir(self.temp_dir):
+            shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def t(self, key, **kwargs):
         return tr(self.current_lang, key, **kwargs)
+
+    def refresh_edition(self):
+        """Window title with the edition: Free, Pro, or Pro trial and days left."""
+        suffix = ""
+        try:
+            import vt_pro_ui
+
+            suffix = vt_pro_ui.edition_suffix(self.current_lang)
+        except Exception:  # noqa: BLE001 - the title must always be set
+            logging.exception("edition could not be read")
+        self.setWindowTitle(self.t("app_title") + suffix)
 
     def lang_name(self, code):
         return self.t(LANG_NAMES.get(code, code))
@@ -804,6 +617,12 @@ class MainWindow(QMainWindow):
             return
         self.current_lang = lang
         vt_setup.save_setup(lang)
+        # The modeless Find and replace window is rebuilt in the new language.
+        find_dialog = getattr(self, "_find_dialog", None)
+        if find_dialog is not None:
+            find_dialog.close()
+            find_dialog.deleteLater()
+            self._find_dialog = None
         self._retranslate_ui()
         import vt_a11y
         vt_a11y.apply_descriptions(self)
@@ -811,7 +630,7 @@ class MainWindow(QMainWindow):
     def _retranslate_ui(self):
         from vt_i18n import configure_qt_language
         configure_qt_language(self.current_lang)
-        self.setWindowTitle(self.t("app_title"))
+        self.refresh_edition()
         self.centralWidget().setAccessibleName(self.t("acc_main_n"))
         self.menuBar().setAccessibleName(self.t("acc_menu_n"))
         self.menuBar().setAccessibleDescription(self.t("acc_menu_d"))
@@ -850,7 +669,7 @@ class MainWindow(QMainWindow):
                 )
             else:
                 widget.setAccessibleDescription(self.t(desc_key))
-            if widget.toolTip() or widget.property("vidtrans_tooltip"):
+            if widget.toolTip() or widget.property("amt_tooltip"):
                 widget.setToolTip(widget.accessibleDescription())
         for widget, keys in (
             (self.open_button, "Ctrl+O"), (self.start_button, "F5"),
@@ -927,7 +746,8 @@ class MainWindow(QMainWindow):
                 "color: #FFFF00; font-weight: bold; }"
                 "QPushButton, QComboBox, QCheckBox { background-color: #000080; color: #FFFF00; "
                 "border: 2px solid #FFFF00; padding: 6px 10px; min-height: 20px; }"
-                "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QPlainTextEdit:focus { "
+                "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QPlainTextEdit:focus, "
+                "QLineEdit:focus, QAbstractSpinBox:focus, QListWidget:focus { "
                 "border: 3px solid #00FFFF; }"
                 "QPushButton:hover { background-color: #0000B0; }"
                 "QPushButton:disabled { color: #888888; border-color: #888888; "
@@ -951,6 +771,7 @@ class MainWindow(QMainWindow):
                 "QPushButton, QComboBox, QCheckBox { background-color: #3c3c3c; color: #e8e8e8; "
                 "border: 1px solid #666666; padding: 6px 10px; min-height: 20px; border-radius: 3px; }"
                 "QPushButton:focus, QComboBox:focus, QCheckBox:focus, QPlainTextEdit:focus, "
+                "QLineEdit:focus, QAbstractSpinBox:focus, QListWidget:focus, "
                 "QLabel#statusLabel:focus { border: 2px solid #FFC107; }"
                 "QPushButton:hover { background-color: #505050; }"
                 "QPushButton:disabled { color: #777777; border-color: #3a3a3a; }"
@@ -983,7 +804,7 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------------- menus
     def _build_menus(self):
-        """File, Edit, Settings, View, Tools, Models and Help.
+        """File, Edit, Settings, View, Tools, Pro, Models and Help.
 
         Every item carries a mnemonic (Alt + letter) and a shortcut that Qt
         prints next to it, and every one of them is reachable with the keyboard
@@ -1032,9 +853,15 @@ class MainWindow(QMainWindow):
 
         # --------------------------------------------------------- Settings
         settings_menu = top_menu("menu_settings")
+        # Settings: the app settings and the accessibility settings each have
+        # their own item, then the interface language, all reachable by keyboard.
         self._make_action(
             settings_menu, "act_preferences", self.open_preferences, "Ctrl+,"
         )
+        self._make_action(
+            settings_menu, "act_a11y_settings", self.open_accessibility, "Ctrl+Shift+A"
+        )
+        settings_menu.addSeparator()
         iface_group = QActionGroup(self)
         iface_group.setExclusive(True)
         for shortcut, lang in (("Ctrl+Shift+1", "en"), ("Ctrl+Shift+2", "ar")):
@@ -1045,11 +872,10 @@ class MainWindow(QMainWindow):
             )
             act.setCheckable(True)
             iface_group.addAction(act)
+            settings_menu.addAction(act)
             self._iface_actions[lang] = act
         self._iface_group = iface_group
 
-        # Preferences is the single home for accessibility settings.
-        self._make_shortcut("act_a11y_settings", self.open_accessibility, "Ctrl+Shift+A")
         for key, sequence, slot in (
             ("act_high_contrast", "Ctrl+Shift+H", self._on_view_high_contrast),
             ("act_large_focus", "Ctrl+Shift+L", self._on_large_focus),
@@ -1078,6 +904,12 @@ class MainWindow(QMainWindow):
         tools_menu.addSeparator()
         self._make_action(tools_menu, "act_extract", self.extract_audio, "Ctrl+Shift+E")
         self._make_action(tools_menu, "act_cancel", self.cancel_work, "Ctrl+Shift+X")
+
+        # ------------------------------------------------------------- Pro
+        # Shown to everyone: in the free edition each item offers the trial.
+        import vt_pro_ui
+
+        vt_pro_ui.build_pro_menu(self, top_menu)
 
         # ---------------------------------------------------------- Models
         models_menu = top_menu("menu_models")
@@ -1728,7 +1560,20 @@ class MainWindow(QMainWindow):
         browser = QTextBrowser()
         browser.setReadOnly(True)
         browser.setOpenExternalLinks(True)
-        browser.setHtml(self.t("help_about"))
+        about = self.t("help_about")
+        try:
+            import html as _html
+            import vt_pro_ui
+
+            edition = "<h2>%s</h2><p>%s</p>" % (
+                _html.escape(self.t("pro_about_heading")),
+                _html.escape(vt_pro_ui.status_text(self.current_lang)),
+            )
+            # Right after the version line, so it is heard early.
+            about = about.replace("</h2>", "</h2>" + edition, 1) if "</h2>" in about else about + edition
+        except Exception:  # noqa: BLE001 - the About page must always open
+            logging.exception("edition could not be added to About")
+        browser.setHtml(about)
         browser.setAccessibleName(title)
         layout.addWidget(browser, 1)
         close_button = QPushButton(self.t("btn_close"))
@@ -1760,7 +1605,7 @@ class MainWindow(QMainWindow):
                 event.setPoliteness(QAccessible.AnnouncementPoliteness.Polite)
                 QAccessible.updateAccessibility(event)
             except Exception:
-                logging.getLogger("vidtrans.a11y").debug("Status announcement unavailable", exc_info=True)
+                logging.getLogger("amt.a11y").debug("Status announcement unavailable", exc_info=True)
         if show_box:
             self.feedback(kind or "ok")
             QMessageBox.information(self, self.t("title_task_complete"), text)
@@ -1854,7 +1699,6 @@ class MainWindow(QMainWindow):
         self.set_busy(False)
         self.announce(self.t("status_task_failed", msg=message), show_box=True, kind="error")
         logging.error(message)
-        logging.error(traceback.format_exc())
 
     def _release_thread(self):
         if self.worker_thread is None or not self.worker_thread.isRunning():
@@ -1934,6 +1778,8 @@ class MainWindow(QMainWindow):
                 model = vt_prefs.normalized(vt_prefs.load()).get(engine + "_model", model)
             except Exception:  # noqa: BLE001
                 pass
+        import vt_pro_ui
+
         thread = TranscriptionThread(
             self.video_path,
             self.audio_path,
@@ -1943,11 +1789,15 @@ class MainWindow(QMainWindow):
             lang=self.current_lang,
             engine=engine,
             api_key=api_key,
+            initial_prompt=vt_pro_ui.glossary_prompt(),
         )
         if self._start_thread(thread, self._on_transcribe_done):
             self.announce(self.t("msg_transcribe_start"))
 
     def _on_transcribe_done(self, subtitles, detected, audio_path):
+        import vt_pro_ui
+
+        subtitles, corrected = vt_pro_ui.apply_corrections(self, subtitles)
         self.subtitles = subtitles
         self.detected_language = detected
         self.audio_path = audio_path
@@ -1956,6 +1806,8 @@ class MainWindow(QMainWindow):
         self.set_busy(False)
         self._release_thread()
         message = self.t("msg_transcribe_done", count=len(subtitles), language=lang_name)
+        if corrected:
+            message += " " + self.t("pro_corrections_applied", count=corrected)
         if (self.target_combo.currentData() or "none") != "none":
             # A target language was chosen: the translation starts right after
             # the transcription, without stopping for an extra dialog.
@@ -2026,13 +1878,17 @@ class MainWindow(QMainWindow):
             self.announce(self.t("msg_translate_start"))
 
     def _on_translate_done(self, subtitles):
+        import vt_pro_ui
+
+        subtitles, corrected = vt_pro_ui.apply_corrections(self, subtitles)
         self.subtitles = subtitles
         self.populate_editor()
         self.set_busy(False)
         self._release_thread()
-        self.announce(
-            self.t("msg_translate_done", count=len(subtitles)), show_box=True
-        )
+        message = self.t("msg_translate_done", count=len(subtitles))
+        if corrected:
+            message += " " + self.t("pro_corrections_applied", count=corrected)
+        self.announce(message, show_box=True)
 
     def render_video(self):
         if not self._require_video():
@@ -2071,9 +1927,19 @@ class MainWindow(QMainWindow):
             self.temp_dir,
             font_path=FONT_PATH,
             lang=self.current_lang,
+            style=self._caption_style(),
         )
         if self._start_thread(thread, self._on_render_done):
             self.announce(self.t("msg_render_start"))
+
+    def _caption_style(self):
+        try:
+            import vt_pro_ui
+
+            return vt_pro_ui.render_style()
+        except Exception:  # noqa: BLE001 - the classic look always works
+            logging.exception("caption style could not be read")
+            return None
 
     def _on_render_done(self, output_path):
         self.set_busy(False)
@@ -2230,6 +2096,9 @@ class MainWindow(QMainWindow):
         "tiny": 75_000_000,
         "base": 145_000_000,
         "small": 484_000_000,
+        "medium": 1_530_000_000,
+        "large-v3": 3_090_000_000,
+        "turbo": 1_620_000_000,
     }
 
     def download_model(self, name):
@@ -2275,10 +2144,20 @@ class MainWindow(QMainWindow):
         roots = [
             os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub"),
             os.path.join(os.environ.get("HF_HOME") or "", "hub"),
+            os.environ.get("HF_HUB_CACHE") or "",
         ]
-        folder_name = "models--Systran--faster-whisper-" + name
+        # Turbo comes from a different publisher than the other models, so
+        # the cache folder name is taken from faster-whisper's own table.
+        repo = "Systran/faster-whisper-" + name
+        try:
+            from faster_whisper.utils import _MODELS
+
+            repo = _MODELS.get(name, repo)
+        except Exception:  # noqa: BLE001 - the default name is right for most models
+            pass
+        folder_name = "models--" + repo.replace("/", "--")
         total = 0
-        for root in roots:
+        for root in dict.fromkeys(roots):
             if not root or not os.path.isdir(root):
                 continue
             for dirpath, _dirnames, filenames in os.walk(os.path.join(root, folder_name)):
@@ -2337,7 +2216,7 @@ class MainWindow(QMainWindow):
                 lines.append(self.t("msg_model_folder", path=folder))
         except Exception:  # noqa: BLE001 - the folder line is optional
             pass
-        QMessageBox.information(self, self.t("act_model_status"), "\n".join(lines))
+        QMessageBox.information(self, self.t("act_model_status").replace("&", ""), "\n".join(lines))
 
     # ------------------------------------------------------------- license
     def show_license(self):
@@ -2763,6 +2642,7 @@ class MainWindow(QMainWindow):
             self.temp_dir,
             font_path=FONT_PATH,
             lang=self.current_lang,
+            style=self._caption_style(),
         )
         if self._start_thread(thread, self._on_render_done):
             self.announce(subtitles_done)
@@ -2774,7 +2654,11 @@ class MainWindow(QMainWindow):
             folder = os.path.dirname(self.video_path) if self.video_path else os.path.expanduser("~")
         if not os.path.isdir(folder):
             folder = os.path.expanduser("~")
-        os.startfile(folder)
+        try:
+            os.startfile(folder)
+        except OSError as exc:
+            QMessageBox.warning(self, self.t("title_settings_error"), str(exc))
+            return
         self.announce(self.t("msg_folder_opened", path=folder))
 
     def _source_is_audio(self):
@@ -2848,7 +2732,7 @@ class MainWindow(QMainWindow):
 def _crash_log_path():
     """Fallback crash file inside the app data folder (never the program folder)."""
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    folder = os.path.join(base, "Accessible Video Transcriber")
+    folder = os.path.join(base, "Accessible Media Transcriber")
     try:
         os.makedirs(folder, exist_ok=True)
         return os.path.join(folder, "crash.log")
@@ -2985,7 +2869,15 @@ def _run_frozen_self_test():
             try:
                 from faster_whisper import WhisperModel
 
-                for model_name in ("tiny", "base", "small"):
+                # The build folder carries all three models; an installed copy
+                # carries only the one chosen in Setup, so test what is there.
+                all_models = ("tiny", "base", "small")
+                installed = os.path.isfile(os.path.join(vt_install.app_dir(), "unins000.exe"))
+                to_test = ([name for name in all_models if vt_install.model_dir(name)]
+                           if installed else list(all_models))
+                if not to_test:
+                    raise RuntimeError("Missing bundled model: none was installed")
+                for model_name in to_test:
                     model_folder = vt_install.model_dir(model_name)
                     if not model_folder:
                         raise RuntimeError("Missing bundled model: " + model_name)
@@ -3033,14 +2925,14 @@ def _run_frozen_self_test():
         sandbox = os.path.join(tempfile.gettempdir(), "VT_selftest_install")
         shutil.rmtree(sandbox, ignore_errors=True)
         os.makedirs(sandbox, exist_ok=True)
-        fake = os.path.join(sandbox, "AccessibleVideoTranscriber.exe")
+        fake = os.path.join(sandbox, "AccessibleMediaTranscriber.exe")
         # A real executable, not a stub: WScript.Shell reads the icon out of the
         # target while saving a .lnk and refuses to save when it cannot.
         shutil.copyfile(sys.executable, fake)
         # Never touch the real desktop or Start menu during a self test.
-        vi.start_menu_link = lambda uninstall_exe="": os.path.join(sandbox, "sm", "Accessible Video Transcriber.lnk")
+        vi.start_menu_link = lambda uninstall_exe="": os.path.join(sandbox, "sm", "Accessible Media Transcriber.lnk")
         vi.start_menu_uninstall_link = lambda: os.path.join(sandbox, "sm", "Uninstall.lnk")
-        vi.desktop_link = lambda: os.path.join(sandbox, "desktop", "Accessible Video Transcriber.lnk")
+        vi.desktop_link = lambda: os.path.join(sandbox, "desktop", "Accessible Media Transcriber.lnk")
         vi.desktop_dir = lambda: os.path.join(sandbox, "desktop")
         links = vi.create_shortcuts(fake, "", start_menu=True, desktop=True)
         made = [p for p in links if str(p).endswith(".lnk")]
@@ -3131,7 +3023,7 @@ def _bootstrap_runtime():
 
             vt_migrate.migrate_once()
         except Exception:
-            logging.getLogger("vidtrans").exception("settings migration failed")
+            logging.getLogger("amt").exception("settings migration failed")
         return True
     except Exception:
         return False
@@ -3155,7 +3047,7 @@ def main():
 
     if len(sys.argv) >= 3 and sys.argv[1] == "--e2e":
         # Headless end-to-end run of the real pipeline (used to verify the
-        # installed program): AccessibleVideoTranscriber.exe --e2e video.mp4 [en|ar]
+        # installed program): AccessibleMediaTranscriber.exe --e2e video.mp4 [en|ar]
         import vt_e2e
 
         sys.exit(vt_e2e.run(sys.argv[2:]))
@@ -3212,6 +3104,9 @@ def main():
 
     QTimer.singleShot(0, _land_on_first_action)
     QTimer.singleShot(100, window.offer_recovery)
+    import vt_pro_ui
+
+    QTimer.singleShot(3000, lambda: vt_pro_ui.startup_notice(window))
 
     # The automatic update check waits a few seconds so it never slows the
     # program down or interrupts the screen reader while the window opens.

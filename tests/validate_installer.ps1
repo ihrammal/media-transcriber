@@ -20,7 +20,7 @@ if (Test-Path -LiteralPath $registryKey) {
 New-Item -ItemType Directory -Path $testRoot -Force | Out-Null
 $desktopLink = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Accessible Media Transcriber QA.lnk'
 $startLink = Join-Path ([Environment]::GetFolderPath('Programs')) 'Accessible Media Transcriber QA\Accessible Media Transcriber QA.lnk'
-$executable = Join-Path $destination 'AccessibleVideoTranscriber.exe'
+$executable = Join-Path $destination 'AccessibleMediaTranscriber.exe'
 $uninstaller = Join-Path $destination 'unins000.exe'
 $report = [ordered]@{ fresh_install = $false; upgrade = $false; shortcuts = $false; uninstall = $false }
 function Invoke-QASetup([string]$Tasks, [string]$LogName) {

@@ -31,7 +31,7 @@ import time
 
 from vt_i18n import tr
 
-log = logging.getLogger("vidtrans.api")
+log = logging.getLogger("amt.api")
 
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
@@ -269,7 +269,7 @@ def _read_b64(path: str, lang: str) -> str:
 # --------------------------------------------------------------- transcription
 def _transcribe_openai_compatible(engine: str, api_key: str, audio_path: str,
                                   language: str, model: str, lang: str,
-                                  cancelled_cb=None) -> dict:
+                                  cancelled_cb=None, prompt: str = "") -> dict:
     url = ENDPOINTS[engine]["transcribe"]
     headers = {"Authorization": "Bearer %s" % api_key}
     with open(audio_path, "rb") as handle:
@@ -279,6 +279,9 @@ def _transcribe_openai_compatible(engine: str, api_key: str, audio_path: str,
         }
         if language and language not in ("auto", ""):
             data["language"] = language
+        if prompt:
+            # Pro glossary: names and terms that help the recogniser spell.
+            data["prompt"] = prompt
         response = _post_with_network_guard(
             lang, engine,
             method="POST", url=url, headers=headers,
@@ -311,11 +314,13 @@ def _segments_from_openai(payload: dict, lang: str) -> tuple[list, str]:
 
 
 def _transcribe_gemini(api_key: str, audio_path: str, language: str,
-                       model: str, lang: str, cancelled_cb=None) -> dict:
+                       model: str, lang: str, cancelled_cb=None, prompt: str = "") -> dict:
     model = model or "gemini-2.5-flash"
     url = ENDPOINTS["gemini"]["transcribe"].format(model=model)
     mime = "audio/mpeg" if audio_path.lower().endswith(".mp3") else "audio/wav"
     hint = "" if (language in ("auto", "", None)) else " The speech is %s." % _lang_name(language)
+    if prompt:
+        hint += " Spell these names and terms exactly as written when they occur: %s" % prompt
     body = {
         "contents": [
             {
@@ -399,7 +404,7 @@ def _segments_from_gemini(payload: dict, lang: str) -> tuple[list, str]:
 
 def transcribe_audio(engine: str, api_key: str, audio_path: str, language: str,
                      model: str, lang: str = "en", cancelled_cb=None,
-                     progress_cb=None) -> tuple[list, str]:
+                     progress_cb=None, prompt: str = "") -> tuple[list, str]:
     """Return ``([{start, end, text}, ...], detected_language)``.
 
     Raises :class:`vt_workers.WorkerError` with a translated message when the
@@ -408,13 +413,13 @@ def transcribe_audio(engine: str, api_key: str, audio_path: str, language: str,
     """
     try:
         return _transcribe_audio(engine, api_key, audio_path, language, model,
-                                 lang, cancelled_cb, progress_cb)
+                                 lang, cancelled_cb, progress_cb, prompt)
     except ApiFailure as exc:
         raise _worker_error(str(exc)) from exc
 
 
 def _transcribe_audio(engine, api_key, audio_path, language, model, lang,
-                      cancelled_cb, progress_cb) -> tuple[list, str]:
+                      cancelled_cb, progress_cb, prompt="") -> tuple[list, str]:
     if progress_cb:
         progress_cb(5)
     if not str(api_key or "").strip():
@@ -427,11 +432,11 @@ def _transcribe_audio(engine, api_key, audio_path, language, model, lang,
 
     try:
         if engine == "gemini":
-            payload = _transcribe_gemini(api_key, upload, language, model, lang, cancelled_cb)
+            payload = _transcribe_gemini(api_key, upload, language, model, lang, cancelled_cb, prompt)
             segments, detected = _segments_from_gemini(payload, lang)
         else:
             payload = _transcribe_openai_compatible(
-                engine, api_key, upload, language, model, lang, cancelled_cb
+                engine, api_key, upload, language, model, lang, cancelled_cb, prompt
             )
             segments, detected = _segments_from_openai(payload, lang)
     finally:

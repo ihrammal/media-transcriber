@@ -17,7 +17,7 @@ again whenever the program is started with ``--welcome``):
    the speech recognition model) are present, and a progress bar follows the
    real installation steps.
 
-The same dialog is used by ``AccessibleVideoTranscriberSetup.exe``: it only passes a different
+The same dialog is used by ``AccessibleMediaTranscriberSetup.exe``: it only passes a different
 payload and lets the caller decide what happens after *Finish*, so the
 installer and the application always look and behave the same.
 
@@ -606,7 +606,7 @@ class AnimatedBanner(QWidget):
         try:
             self._draw(painter)
         except Exception:
-            logging.getLogger("vidtrans.setup").exception("banner paint failed")
+            logging.getLogger("amt.setup").exception("banner paint failed")
         finally:
             painter.end()
 
@@ -875,7 +875,7 @@ class InstallThread(QThread):
             except Exception as exc:  # noqa: BLE001 - reported in the UI
                 step.state = "failed"
                 self.stepChanged.emit(index, step.state, str(exc)[:160])
-                logging.getLogger("vidtrans.setup").exception("install step %s failed", step.key)
+                logging.getLogger("amt.setup").exception("install step %s failed", step.key)
                 continue
             self.stepChanged.emit(index, step.state, note)
             self.report(int((index + 1) / total * 100))
@@ -1924,7 +1924,7 @@ def mark_welcome_shown() -> None:
     try:
         save_setup(saved_language() or "en", welcome_shown=True)
     except Exception:  # noqa: BLE001 - the flag is a convenience only
-        logging.getLogger("vidtrans.setup").exception("welcome flag not saved")
+        logging.getLogger("amt.setup").exception("welcome flag not saved")
 
 
 def show_welcome_screen(app=None, seconds: float = WELCOME_SECONDS, force: bool = False) -> str:
@@ -1948,7 +1948,7 @@ def show_welcome_screen(app=None, seconds: float = WELCOME_SECONDS, force: bool 
         language = panel.language
         mark_welcome_shown()
     except Exception:  # noqa: BLE001 - the greeting must never block start-up
-        logging.getLogger("vidtrans.setup").exception("the welcome screen could not be shown")
+        logging.getLogger("amt.setup").exception("the welcome screen could not be shown")
     return language if language in ("en", "ar") else "en"
 
 
@@ -1977,7 +1977,7 @@ def run_setup(app=None, mode="app", payload="", uninstaller="") -> tuple:
         code = wizard.exec()
         return (code == QDialog.DialogCode.Accepted, wizard.language)
     except Exception:
-        logging.getLogger("vidtrans.setup").exception("the setup wizard could not be shown")
+        logging.getLogger("amt.setup").exception("the setup wizard could not be shown")
         return True, saved_language() or "en"
 
 
@@ -2073,5 +2073,5 @@ def show_exit_screen(app, on_finished) -> bool:
         on_finished()
         return True
     except Exception:
-        logging.getLogger("vidtrans.setup").exception("the exit message could not be shown")
+        logging.getLogger("amt.setup").exception("the exit message could not be shown")
         return False

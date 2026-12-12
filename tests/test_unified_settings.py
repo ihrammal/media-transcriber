@@ -43,7 +43,7 @@ def test_pages_and_keyboard_navigation(qapp, profile, fake_secrets):
 def test_hints_remain_off_after_translation_and_progress(qapp, profile):
     import vt_a11y
     from PySide6.QtGui import QAccessible
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     vt_a11y.update(read_hints=False)
     window = MainWindow("en")
     assert window.open_button.accessibleName()
@@ -87,7 +87,7 @@ def test_save_preferences_and_reopen(qapp, profile, fake_secrets):
 
 def test_switching_to_arabic_updates_group_and_menu_descriptions(qapp, profile):
     import re
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     from PySide6.QtWidgets import QDialogButtonBox
     window = MainWindow("en")
     window.interface_combo.setCurrentIndex(1)
@@ -117,7 +117,7 @@ def test_arabic_welcome_contains_no_english(qapp, profile):
 
 def test_saved_preferences_update_main_window_and_menus(qapp, profile, fake_secrets):
     import vt_setup
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     from vt_settings import SettingsDialog
     window = MainWindow("en")
     dialog = SettingsDialog(parent=window)

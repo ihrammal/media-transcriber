@@ -36,6 +36,7 @@ TOPIC_ORDER = (
     "timestamps",
     "editing",
     "exporting",
+    "pro",
     "accessibility",
     "troubleshooting",
     "shortcuts",

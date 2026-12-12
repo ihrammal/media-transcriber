@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QScrollArea,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -41,7 +42,7 @@ from PySide6.QtWidgets import (
 import vt_prefs
 from vt_i18n import tr
 
-log = logging.getLogger("vidtrans.settings")
+log = logging.getLogger("amt.settings")
 
 ENGINE_KEYS = ("local", "openai", "groq", "gemini")
 
@@ -103,6 +104,10 @@ class SettingsDialog(QDialog):
         self.setMinimumWidth(560)
         layout = QVBoxLayout(self)
         self.tabs = QTabWidget(self)
+        # The tab bar already supports arrow keys. Its overflow buttons
+        # should remain clickable without interrupting Tab into the page.
+        for button in self.tabs.tabBar().findChildren(QToolButton):
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         layout.addWidget(self.tabs)
         self.navigation_hint = QLabel(self.t("settings_tabs_hint"))
         self.navigation_hint.setWordWrap(True)
@@ -511,7 +516,7 @@ class SettingsDialog(QDialog):
     def t(self, key, **kwargs):
         text = tr(self.lang, key, **kwargs)
         if text == key:
-            from vid_trans_app import tr as app_tr
+            from media_transcriber_app import tr as app_tr
             return app_tr(self.lang, key, **kwargs)
         return text
 

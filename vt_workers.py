@@ -36,7 +36,7 @@ from PySide6.QtCore import QThread, Signal
 
 from vt_i18n import tr
 
-log = logging.getLogger("vidtrans.workers")
+log = logging.getLogger("amt.workers")
 
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
@@ -344,7 +344,7 @@ class TranscriptionThread(QThread):
     failed = Signal(str)
 
     def __init__(self, video_path, audio_path, language, temp_dir, model_name="base",
-                 lang="en", engine="local", api_key="", parent=None):
+                 lang="en", engine="local", api_key="", parent=None, initial_prompt=""):
         super().__init__(parent)
         self.video_path = video_path
         self.audio_path = audio_path
@@ -354,6 +354,8 @@ class TranscriptionThread(QThread):
         self.lang = lang
         self.engine = engine or "local"
         self.api_key = api_key or ""
+        # Pro glossary: names and terms the recogniser should spell correctly.
+        self.initial_prompt = initial_prompt or ""
 
     # -------------------------------------------------------------- internals
     def _ensure_audio(self):
@@ -439,6 +441,7 @@ class TranscriptionThread(QThread):
                 lang=self.lang,
                 cancelled_cb=self.isInterruptionRequested,
                 progress_cb=lambda value: self.progress.emit(int(value)),
+                prompt=self.initial_prompt,
             )
         except WorkerError as exc:
             self.failed.emit(str(exc))
@@ -507,6 +510,7 @@ class TranscriptionThread(QThread):
                 log_progress=False,
                 vad_filter=True,
                 vad_parameters={"min_silence_duration_ms": 400},
+                initial_prompt=self.initial_prompt or None,
             )
 
             subtitles = []
@@ -689,8 +693,11 @@ class RenderThread(QThread):
     completed = Signal(str)
     failed = Signal(str)
 
-    def __init__(self, video_path, subtitles, output_path, temp_dir, font_path=None, lang="en", parent=None):
+    def __init__(self, video_path, subtitles, output_path, temp_dir, font_path=None, lang="en",
+                 parent=None, style=None):
         super().__init__(parent)
+        # Pro caption style (size, colour, box, position); None = classic look.
+        self.style = dict(style or {})
         self.video_path = video_path
         self.subtitles = subtitles
         self.output_path = output_path
@@ -772,7 +779,7 @@ class RenderThread(QThread):
             binary = _ffmpeg_exe()
             if binary:
                 os.environ.setdefault("IMAGEIO_FFMPEG_EXE", binary)
-            from moviepy import AudioFileClip, ColorClip, CompositeVideoClip, TextClip, VideoFileClip
+            from moviepy import AudioFileClip, ColorClip, CompositeVideoClip, VideoFileClip
         except Exception as exc:
             self.failed.emit(tr(self.lang, "err_render", msg=str(exc)))
             return
@@ -790,6 +797,8 @@ class RenderThread(QThread):
             width, height = int(video.w), int(video.h)
             # Keep long single-line captions inside the frame.
             font_size = max(20, int(min(width, height) / 26))
+            font_size = max(12, int(font_size * float(self.style.get("scale", 1.0) or 1.0)))
+            at_top = self.style.get("position") == "top"
             sub_count = 0
             for sub in self.subtitles:
                 if self.isInterruptionRequested():
@@ -803,9 +812,12 @@ class RenderThread(QThread):
                 if not text:
                     continue
                 from vt_render import caption_clip
-                text_clip = caption_clip(text, font_size, int(width * 0.9), self.font_path)
+                text_clip = caption_clip(text, font_size, int(width * 0.9), self.font_path, self.style)
                 sub_count += 1
-                y = max(0, height - int(text_clip.h) - int(height * 0.05))
+                if at_top:
+                    y = int(height * 0.05)
+                else:
+                    y = max(0, height - int(text_clip.h) - int(height * 0.05))
                 overlays.append(
                     text_clip.with_start(start_td.total_seconds())
                     .with_duration(duration)

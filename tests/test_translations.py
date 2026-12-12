@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def _load_tr(path: pathlib.Path) -> dict:
-    if path.name == "vid_trans_app.py":
+    if path.name == "media_transcriber_app.py":
         from vt_i18n import TR
         return TR
     tree = ast.parse(io.open(path, encoding="utf-8").read())
@@ -24,13 +24,13 @@ def _load_tr(path: pathlib.Path) -> dict:
 
 
 def test_english_and_arabic_have_the_same_keys():
-    for name in ("vid_trans_app.py", "vt_i18n.py"):
+    for name in ("media_transcriber_app.py", "vt_i18n.py"):
         tr = _load_tr(ROOT / name)
         assert set(tr["en"]) == set(tr["ar"]), name
 
 
 def test_no_duplicate_keys_in_the_source():
-    for name in ("vid_trans_app.py", "vt_i18n.py"):
+    for name in ("media_transcriber_app.py", "vt_i18n.py"):
         tree = ast.parse(io.open(ROOT / name, encoding="utf-8").read())
         for node in tree.body:
             if not (
@@ -49,7 +49,7 @@ def test_no_duplicate_keys_in_the_source():
 
 
 def test_placeholders_match_between_languages():
-    for name in ("vid_trans_app.py", "vt_i18n.py"):
+    for name in ("media_transcriber_app.py", "vt_i18n.py"):
         tr = _load_tr(ROOT / name)
         for key, english in tr["en"].items():
             arabic = tr["ar"].get(key, "")
@@ -65,7 +65,7 @@ def test_placeholders_match_between_languages():
 def test_every_referenced_key_exists():
     keys = set()
     simple = r"\"(\w+)\"\s*[,)]"  # a literal key, never a concatenated prefix
-    for filename in ("vid_trans_app.py", "vt_a11y.py"):
+    for filename in ("media_transcriber_app.py", "vt_a11y.py"):
         text = io.open(ROOT / filename, encoding="utf-8").read()
         keys.update(re.findall(r"\.t\(\s*" + simple, text))
         keys.update(re.findall(r"key_text\(\s*" + simple, text))
@@ -73,14 +73,14 @@ def test_every_referenced_key_exists():
         keys.update(re.findall(r"QGroupBox\(self\.t\(\"(\w+)\"\)", text))
 
     merged = {}
-    for name in ("vid_trans_app.py", "vt_i18n.py"):
+    for name in ("media_transcriber_app.py", "vt_i18n.py"):
         merged.update(_load_tr(ROOT / name)["en"])
     missing = sorted(k for k in keys if k and k not in merged)
     assert not missing, missing
 
 
 def test_menu_mnemonics_are_unique():
-    tr = _load_tr(ROOT / "vid_trans_app.py")["en"]
+    tr = _load_tr(ROOT / "media_transcriber_app.py")["en"]
     menus = [
         tr[k]
         for k in tr

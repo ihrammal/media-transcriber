@@ -13,7 +13,7 @@ You need Windows 10 or newer and Python 3.11 to 3.14.
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-python vid_trans_app.py
+python media_transcriber_app.py
 ```
 
 `requirements.txt` pins exact versions. Change a version only when the change
@@ -55,7 +55,7 @@ a description is not finished.
 Never take focus away from someone who is typing. Text redraws keep the
 caret where it was, and a change in the number of caption lines asks first.
 
-New strings go into the `TR` table in `vid_trans_app.py` or `vt_i18n.py`,
+New strings go into the `TR` table in `media_transcriber_app.py` or `vt_i18n.py`,
 in both `en` and `ar`, with the same placeholders in both. The test suite
 fails on a missing key, a duplicate key or a placeholder that only exists in
 one language.

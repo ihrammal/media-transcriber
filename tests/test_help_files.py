@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HELP = ROOT / "resources" / "help"
 DOCMENTS = ("guide.html", "shortcuts.html")
 # Ctrl+O, Ctrl+Shift+T, Ctrl+, Ctrl+/ ... plus Alt+F4 and the F keys.
-KEY_TOKEN = re.compile(r"Ctrl\+(?:Shift\+)?(?:[A-Z0-9]|,|/)|Alt\+F4|\bF[0-9]{1,2}\b")
+KEY_TOKEN = re.compile(r"Ctrl\+(?:Alt\+)?(?:Shift\+)?(?:[A-Z0-9]|,|/)|Alt\+F4|\bF[0-9]{1,2}\b")
 
 
 def _read(lang: str, name: str) -> str:
@@ -39,9 +39,9 @@ def _norm(text: str) -> str:
 
 
 def _window(qapp, profile, lang: str):
-    import vid_trans_app
+    import media_transcriber_app
 
-    win = vid_trans_app.MainWindow(lang)
+    win = media_transcriber_app.MainWindow(lang)
     return win
 
 
@@ -60,6 +60,31 @@ def _real_keys(win) -> set[str]:
     # Alt+F4 closes the window; Escape and F6 live in the help dialog.
     real.update({"Alt+F4", "Esc", "F6"})
     return real
+
+
+@pytest.mark.parametrize(("lang", "name"), [
+    ("en", "Accessible Media Transcriber"),
+    ("ar", "مفرّغ الوسائط الميسّر"),
+])
+def test_product_name_in_window_menu_and_help(qapp, profile, lang, name):
+    window = _window(qapp, profile, lang)
+    try:
+        assert name in window.windowTitle()
+        help_menu = next(menu for menu, key in window._menu_map if key == "menu_help")
+        assert help_menu.title() == window.t("menu_help")
+        assert any(action.text() == window.t("act_about") for action in help_menu.actions())
+        assert name in window.t("help_title_about")
+        guide_name = "user_guide.html" if lang == "en" else "user_guide_ar.html"
+        guide = (ROOT / "help" / guide_name).read_text(encoding="utf-8")
+        for document in (guide, _read(lang, "guide.html"), _read(lang, "about.md")):
+            assert name in document
+            assert "AccessibleVideoTranscriber.exe" not in document
+            assert "Accessible Video Transcriber" not in document
+            assert "مفرّغ الفيديو الميسّر" not in document
+        assert "AccessibleMediaTranscriber.exe" in guide
+    finally:
+        window.deleteLater()
+        qapp.processEvents()
 
 
 @pytest.mark.parametrize("lang", ["en", "ar"])
@@ -128,22 +153,22 @@ def test_the_author_contact_details_are_in_the_guide(lang):
     for url in (
         "https://www.youtube.com/@ihrammal",
         "https://t.me/ihrammal",
-        "https://www.facebook.com/ihrammal",
+        "https://www.facebook.com/sawaaccess",
         "https://x.com/ihrammal",
-        "https://tiktok.com/ihrammal",
+        "https://www.tiktok.com/@ihrammal",
     ):
         assert url in raw, url
 
 
 def test_the_about_page_carries_the_contact_details():
-    import vid_trans_app
+    import media_transcriber_app
 
     for lang in ("en", "ar"):
-        about = vid_trans_app.TR[lang]["help_about"]
+        about = media_transcriber_app.TR[lang]["help_about"]
         assert "iman.rammal@gmail.com" in about, lang
         assert "+974" not in about, lang
         assert "linkedin.com" not in about, lang
-        assert "https://tiktok.com/ihrammal" in about, lang
+        assert "https://www.tiktok.com/@ihrammal" in about, lang
         assert "Microsoft Word" in about, lang
         assert "https://t.me/ihrammal" in about, lang
 
@@ -194,9 +219,9 @@ def test_the_shortcut_file_lists_only_shortcuts_the_program_has(lang, qapp, prof
 
 def test_the_help_menu_offers_both_files_and_they_open(qapp, profile, monkeypatch):
     import vt_help
-    import vid_trans_app
+    import media_transcriber_app
 
-    win = vid_trans_app.MainWindow("en")
+    win = media_transcriber_app.MainWindow("en")
     try:
         texts = []
         for menu_action in win.menuBar().actions():

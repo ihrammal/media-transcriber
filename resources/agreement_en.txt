@@ -1,6 +1,6 @@
 Accessible Media Transcriber USER AGREEMENT
 Audio and video transcription, translation and subtitling application
-Application version 1.3.1 - Effective date: 12 October 2026
+Application version 1.4.0 - Effective date: 17 November 2026
 Copyright (c) Iman Rammal. All rights reserved.
 
 PLEASE READ THIS AGREEMENT CAREFULLY BEFORE INSTALLING, COPYING OR USING
@@ -13,8 +13,9 @@ REMOVE IT FROM YOUR COMPUTER.
 1. WHAT THE APPLICATION DOES
 ------------------------------------------------------------------------
 Accessible Media Transcriber is a desktop application for Windows that:
-  a) converts the speech contained in a video file into timed captions
-     (transcription) using an offline speech-recognition model;
+  a) converts the speech contained in an audio or video file into timed
+     captions (transcription) using an offline speech-recognition model or,
+     if you choose, an online engine;
   b) optionally translates those captions into another language;
   c) lets you edit the captions and export them as a standard .srt file or
      burn them into a new video file.
@@ -46,22 +47,51 @@ You may not:
   - use the Application to infringe the rights of any third party.
 
 ------------------------------------------------------------------------
+2A. PRO EDITION, FREE TRIAL AND PRO LICENCE KEYS
+------------------------------------------------------------------------
+The Pro features of the Application (listed in the Pro menu) are available
+during a free trial of 14 days, once per computer, or with a paid Pro licence
+key issued by the author.
+
+A Pro licence key is personal to the licensee named in it. It may be used on
+the computers of that licensee, and it must not be shared, published, sold or
+transferred. Except where the key states an expiry date, a Pro licence does
+not expire.
+
+In addition to the rights in section 2, a valid Pro licence permits the
+licensee to use the Application, and the captions, transcripts and videos it
+produces, in the licensee's own professional or commercial work (for
+example, captioning videos for clients). It does not permit selling,
+renting, sublicensing or redistributing the Application itself.
+
+The licence key and the trial are checked on your computer; no data is sent
+to the author to do so. Removing, bypassing or altering the licence check is
+not permitted. When the trial ends, or a licence expires, the free features
+keep working.
+
+------------------------------------------------------------------------
 3. PRIVACY AND DATA HANDLING
 ------------------------------------------------------------------------
-Transcription is performed locally on your computer. Your video file, its
-audio track and the extracted captions are NOT uploaded to the author and
-are NOT stored by the author.
+By default, transcription is performed locally on your computer. Your audio
+or video file, its audio track and the extracted captions are NOT uploaded
+to the author and are NOT stored by the author.
+
+If you choose an online engine (OpenAI, Groq or Google Gemini) and enter
+your own API key, the audio track is sent over the internet to that
+provider to produce the transcription, and that provider's own terms and
+privacy policy apply.
 
 When you press "Translate", the caption text is sent over the internet to a
-third-party translation service in order to produce the translation. The
-video and audio themselves are never sent. Translation therefore requires an
-internet connection and involves the transmission of caption text to that
-third party, whose own privacy policy applies to that transmission.
+third-party translation service in order to produce the translation. When
+the local engine is used, the video and audio themselves are never sent.
+Translation therefore requires an internet connection and involves the
+transmission of caption text to that third party, whose own privacy
+policy applies to that transmission.
 
 Temporary files (extracted audio, work data) are created in your operating
 system temporary folder and are removed when you close the Application.
 Application logs are stored locally in your user data folder and contain no
-video content.
+audio or video content.
 
 No personal identification data, telemetry, advertising identifiers or
 analytics are collected by the Application.
@@ -74,8 +104,8 @@ You agree not to use the Application for any unlawful purpose, including but
 not limited to creating content that infringes copyright, privacy, personality
 or any other right of third parties, or that violates applicable law.
 
-You must hold the necessary rights, or authorisation, over every video file
-you process.
+You must hold the necessary rights, or authorisation, over every audio or video
+file you process.
 
 ------------------------------------------------------------------------
 5. THIRD-PARTY COMPONENTS AND SERVICES
@@ -112,7 +142,8 @@ Speech recognition and machine translation are probabilistic: results may be
 incomplete, inaccurate or unsuitable for legal, medical, safety-critical or
 accessibility purposes. You must review every caption before relying on it.
 The author does not warrant that the Application will be uninterrupted, error
-free, or compatible with every video file or computer configuration.
+free, or compatible with every audio or video file or computer
+configuration.
 
 ------------------------------------------------------------------------
 8. LIMITATION OF LIABILITY
@@ -146,10 +177,11 @@ Questions about this Agreement:
     Publisher: Iman Rammal
     Product:   Accessible Media Transcriber
     Email:     iman.rammal@gmail.com
-    LinkedIn: https://www.linkedin.com/in/ImanRammal
-    Facebook: https://www.facebook.com/pretty.ammoona
-    Instagram: https://www.instagram.com/rammal_iman/
-    X: https://x.com/imanrammal
+    YouTube:   https://www.youtube.com/@ihrammal
+    Telegram:  https://t.me/ihrammal
+    Facebook:  https://www.facebook.com/sawaaccess
+    X:         https://x.com/ihrammal
+    TikTok:    https://www.tiktok.com/@ihrammal
 
 ------------------------------------------------------------------------
 END OF AGREEMENT

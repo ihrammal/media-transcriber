@@ -1,6 +1,6 @@
 """vt_e2e.py -- headless end-to-end check shipped with the application.
 
-    AccessibleVideoTranscriber.exe --e2e <video> [target-language] [engine]
+    AccessibleMediaTranscriber.exe --e2e <video> [target-language] [engine]
 
 Runs the real pipeline offscreen: audio extraction, transcription with the
 local Whisper model, and -- when a target language is given -- one cloud
@@ -22,7 +22,7 @@ import sys
 import time
 import traceback
 
-log = logging.getLogger("vidtrans.e2e")
+log = logging.getLogger("amt.e2e")
 
 TRANSCRIBE_TIMEOUT = 1200
 TRANSLATE_TIMEOUT = 300
@@ -66,7 +66,7 @@ def run(argv) -> int:
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     from PySide6.QtWidgets import QApplication
 
-    import vid_trans_app
+    import media_transcriber_app
 
     class _StubBox:
         class Icon:
@@ -122,9 +122,9 @@ def run(argv) -> int:
     sys.excepthook = _hook
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    vid_trans_app.QMessageBox = _StubBox
+    media_transcriber_app.QMessageBox = _StubBox
 
-    window = vid_trans_app.MainWindow("en")
+    window = media_transcriber_app.MainWindow("en")
     window.announce = lambda text, show_box=False, kind=None: (
         announcements.append(str(text)), say("  announce: %s" % str(text)[:100]))
     window.feedback = lambda *args, **kwargs: None

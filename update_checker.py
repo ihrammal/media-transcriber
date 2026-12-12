@@ -17,10 +17,9 @@ import time
 import urllib.error
 import urllib.request
 
-APP_NAME = "Accessible Video Transcriber"
-from vt_bootstrap import APP_VERSION
+from vt_bootstrap import APP_DISPLAY_NAME, APP_VERSION, app_data_dir
 GITHUB_OWNER = "ihrammal"
-GITHUB_REPO = "video-transcriber"
+GITHUB_REPO = "media-transcriber"
 
 API_URL = f"https://api.github.com/repos/{GITHUB_OWNER}/{GITHUB_REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{GITHUB_OWNER}/{GITHUB_REPO}/releases"
@@ -30,10 +29,7 @@ CHECK_INTERVAL_SECONDS = 24 * 60 * 60  # automatic check at most once a day
 
 def user_data_dir():
     """Writable per-user folder. Never write settings into Program Files."""
-    base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    path = os.path.join(base, APP_NAME)
-    os.makedirs(path, exist_ok=True)
-    return path
+    return app_data_dir()
 
 
 def _settings_path():
@@ -94,7 +90,7 @@ def check_for_update():
         API_URL,
         headers={
             "Accept": "application/vnd.github+json",
-            "User-Agent": f"{APP_NAME}/{APP_VERSION}",
+            "User-Agent": f"{APP_DISPLAY_NAME}/{APP_VERSION}",
         },
     )
     try:

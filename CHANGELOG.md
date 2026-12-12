@@ -1,8 +1,48 @@
 # Changelog
 
-All notable changes to Accessible Video Transcriber are listed here.
+All notable changes to Accessible Media Transcriber are listed here.
 The format follows Keep a Changelog, and the project uses Calendar Versioning
 numbers of the form major.minor.patch.
+
+## Unreleased
+
+### Changed
+- Settings menu: App Settings (Ctrl+,) and Accessibility Settings
+  (Ctrl+Shift+A) are separate items, followed by the interface language.
+- Help menu in the same order as TextBridge: Help Contents, Keyboard
+  Shortcuts, Accessibility Guide (Shift+F1), Troubleshooting (Ctrl+F1), Open
+  Log Folder, Report a Problem, Check for Updates, Release Notes, Licence and
+  Activation (Ctrl+F12, moved from the Pro menu), License Agreement, About.
+- Every menu item has its own Alt letter in English and Arabic.
+- Buttons no longer say "button" twice with a screen reader.
+- About and the contact help topics link to the project page on GitHub.
+
+## 1.4.0 - 2026-11-17
+
+### Added
+- Pro edition in the same program, with a 14-day free trial (once per computer)
+  and offline Ed25519-signed licence keys. New Pro menu (Alt+P) and Pro licence
+  and trial window (Ctrl+F12). Every free feature stays free.
+- Pro: export to WebVTT, Word, accessible HTML, CSV and JSON (Ctrl+Shift+F);
+  find and replace (Ctrl+F, Ctrl+H, F3, Shift+F3); glossary and automatic
+  corrections (Ctrl+Shift+K); shift all timings (Ctrl+J); line length and long
+  caption splitting (Ctrl+L); caption style for video (Ctrl+Shift+O); caption
+  check and statistics (Ctrl+Shift+I); Pro formats and corrections in batch.
+- Pro help topic and guide chapter in English and Arabic; Pro licence terms
+  (section 2A) in both user agreements.
+
+### Fixed
+- Download progress for the Medium, Large v3 and Turbo models.
+- The per-session working folder (extracted audio) is removed on exit.
+- Open Output Folder reports an error instead of crashing.
+- The HTML guide opens in Arabic when the interface is Arabic.
+- Visible focus outline on text boxes, number fields and lists in both themes.
+- Removed unused duplicate worker classes from the main module.
+- The per-user data folder now carries the product name:
+  %LOCALAPPDATA%\Accessible Media Transcriber. The old
+  "Accessible Video Transcriber" folder is renamed on first start, so settings,
+  the licence and downloaded models are kept.
+- Removed the obsolete 1.1 installer script (installer\VidTrans.iss).
 
 ## 1.3.1 - 2026-10-26
 

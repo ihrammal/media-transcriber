@@ -3,7 +3,7 @@
 Accessible Media Transcriber is an accessible desktop program by Iman Rammal for audio and video: it turns speech into transcripts and captions, translates them, lets you edit the result in plain text, and creates captioned videos.
 
 ## Version
-Version 1.3.1.
+Version 1.4.0.
 
 ## Design
 The program provides labelled controls, visible status messages and keyboard shortcuts, and exposes controls to screen readers through Windows accessibility interfaces. See ACCESSIBILITY_REVIEW.md for tested coverage and remaining checks.
@@ -24,8 +24,9 @@ Iman Rammal
 
 Email: iman.rammal@gmail.com
 
+- Project page: https://github.com/ihrammal/media-transcriber
 - YouTube: https://www.youtube.com/@ihrammal
 - Telegram: https://t.me/ihrammal
-- Facebook: https://www.facebook.com/ihrammal
+- Facebook: https://www.facebook.com/sawaaccess
 - X: https://x.com/ihrammal
-- TikTok: https://tiktok.com/ihrammal
+- TikTok: https://www.tiktok.com/@ihrammal

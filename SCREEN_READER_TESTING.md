@@ -1,5 +1,21 @@
 # Screen-reader test record
 
+## 1.4.0 Pro edition: checks to do before publishing
+
+Automated tests confirm that every Pro dialog control has an accessible name in English and Arabic, that Arabic dialogs are right to left, and that find reports the found line. Spoken output still needs a live check with NVDA and JAWS (and Narrator if possible), in English and Arabic:
+
+1. Alt+P opens the Pro menu; every item and its shortcut is read.
+2. With a fresh profile, Ctrl+F reads the Pro feature message first, then Tab reaches Start free trial, Enter licence key, Buy Pro and Not now. Enter starts the trial; the confirmation is read; the window title then includes "Pro trial" and the days left.
+3. Ctrl+F12: the licence status text is read, Tab reaches the Licence key box, paste a key, Activate; the result message is read. F12 About reads the edition near the top.
+4. Find and replace (Ctrl+H) is not modal: F3 and Shift+F3 in the transcript read "Line N: ...". Replace all reads the count; Ctrl+Z in the transcript undoes it.
+5. Glossary (Ctrl+Shift+K): both multi-line boxes are named; Tab moves out of them; the saved message is read.
+6. Shift all timings (Ctrl+J) and Line length (Ctrl+L): number fields read their labels and values with the arrow keys.
+7. Caption style (Ctrl+Shift+O): four combo boxes read label and value.
+8. Caption check (Ctrl+Shift+I): the report text area is read line by line; Copy report confirms.
+9. Export to more formats (Ctrl+Shift+F): checkboxes read their state; the folder dialog opens; the result lists the files.
+10. Escape closes every Pro dialog without changes and focus returns to the main window.
+
+
 ## 26 October: user-reported Settings issue
 
 The user reported unnamed “grouping” stops on Settings pages and an ambiguous startup-check label. Scroll areas and their content no longer take keyboard focus; both have localized page names. Instructions explain Tab/Shift+Tab for controls, Space for checkboxes, and arrows for tab selection. The automatic-check label explicitly mentions updates in both languages. All 159 regression tests passed, including focus traversal from the tab bar into General in English and Arabic and compatibility of the renamed installer with update checking.

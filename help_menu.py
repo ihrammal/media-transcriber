@@ -148,7 +148,8 @@ def guide_path(lang="en"):
 
 def open_help(parent=None, anchor=""):
     """Open the combined help guide in the browser, at a section when given."""
-    path = guide_path(getattr(parent, "lang", None) or "en")
+    lang = getattr(parent, "current_lang", None) or getattr(parent, "lang", None) or "en"
+    path = guide_path(lang)
     if not path.exists():
         QMessageBox.critical(
             parent,
@@ -166,8 +167,25 @@ def build_help_menu(window):
     menu = QMenu(window.t("menu_help"), window)
     make = window._make_action
 
+    # Same order as TextBridge: guides, then problems, then updates,
+    # then licence and About.
     make(menu, "act_user_guide", window.show_user_guide, "F1")
     make(menu, "act_shortcuts", window.show_shortcuts, "Ctrl+/")
+    make(menu, "act_help_accessibility",
+         lambda: window._open_help("accessibility", focus_text=True), "Shift+F1")
+    make(menu, "act_help_troubleshooting",
+         lambda: window._open_help("troubleshooting", focus_text=True), "Ctrl+F1")
+    menu.addSeparator()
+
+    make(menu, "act_open_log", window.open_log_folder, "Ctrl+Shift+V")
+    make(
+        menu,
+        "act_report_problem",
+        lambda: report_problem(window),
+        "Ctrl+Shift+B",
+    )
+    # Contact Us: the author's email, website and social links (the contact help topic).
+    make(menu, "act_contact", lambda: window._open_help("contact", focus_text=True), "Ctrl+Alt+C")
     menu.addSeparator()
 
     make(menu, "act_check_updates", lambda: run_check(window, False), "Ctrl+U")
@@ -185,19 +203,13 @@ def build_help_menu(window):
         lambda: webbrowser.open(uc.RELEASES_PAGE),
         "Ctrl+Shift+R",
     )
-    make(
-        menu,
-        "act_report_problem",
-        lambda: report_problem(window),
-        "Ctrl+Shift+B",
-    )
     menu.addSeparator()
 
+    import vt_pro_ui
+    make(menu, "act_licence_activation",
+         lambda: vt_pro_ui.show_license_dialog(window), "Ctrl+F12")
     make(menu, "act_license", window.show_license, "Ctrl+Shift+G")
     make(menu, "act_about", window.show_about, "F12")
-    menu.addSeparator()
-
-    make(menu, "act_open_log", window.open_log_folder, "Ctrl+Shift+V")
     return menu
 
 

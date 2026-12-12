@@ -46,7 +46,7 @@
 
 <header>
   <h1 id="top">Accessible Media Transcriber &mdash; Detailed User Guide</h1>
-  <p>Version 1.3.1, by Iman Rammal. This page is the long form of the program's
+  <p>Version 1.4.0, by Iman Rammal. This page is the long form of the program's
   help. It covers everything the program can do, control by control, in the
   order you need it. Press <kbd>F1</kbd> to open the combined guide, which
   holds this document and the full keyboard shortcut list in one file.</p>
@@ -69,8 +69,9 @@
     <li><a href="#engines">12. Engines, models and API keys</a></li>
     <li><a href="#troubleshooting">13. Troubleshooting</a></li>
     <li><a href="#help">14. The Help menu</a></li>
-    <li><a href="#contact">15. Contact the author</a></li>
-    <li><a href="#license">16. License</a></li>
+    <li><a href="#pro">15. Pro edition</a></li>
+    <li><a href="#contact">16. Contact the author</a></li>
+    <li><a href="#license">17. License</a></li>
     <li><a href="shortcuts.html">Open the detailed shortcut list</a></li>
   </ul>
 </nav>
@@ -360,7 +361,7 @@ engine is not.</p>
 
 <section id="accessibility">
 <h2>10. Accessibility features</h2>
-<p>Everything below lives in <em>Preferences → Accessibility</em>
+<p>Everything below lives in <em>App Settings → Accessibility</em>
 (<kbd>Ctrl+Shift+A</kbd>). Options have check marks and are remembered.
 There is one settings page for these options.</p>
 
@@ -441,7 +442,7 @@ status line says that this happened.</p>
 </ul>
 
 <h3>API keys</h3>
-<p><em>Preferences</em> (<kbd>Ctrl+,</kbd>) holds the
+<p><em>App Settings</em> (<kbd>Ctrl+,</kbd>) holds the
 engine choice, the model choice, the translation service and one key per
 provider with three buttons: <em>Show key</em>, <em>Test key</em> and
 <em>Get API key</em> (opens the provider's page where a key is created).
@@ -472,7 +473,7 @@ the local engine instead.</p>
       <td>The message names the model and the reason; check the connection
       and start the download again from the Models menu.</td></tr>
   <tr><td>A key is refused by the provider.</td>
-      <td>Open <em>Preferences</em>
+      <td>Open <em>App Settings</em>
       (<kbd>Ctrl+,</kbd>), paste the key again and press <em>Test
       key</em>, or switch the engine to <em>Local Whisper</em> and work
       offline.</td></tr>
@@ -489,31 +490,18 @@ underlined letter, so <kbd>Alt</kbd> plus that letter reaches it from the
 keyboard alone.</p>
 <table>
   <tr><th>Item</th><th>Shortcut</th><th>What it opens</th></tr>
-  <tr><td>User Guide</td><td><kbd>F1</kbd></td><td>The combined user guide in
-  your web browser: this document together with the keyboard shortcut
-  list.</td></tr>
-  <tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+/</kbd></td><td>The same
-  combined guide, straight at the Keyboard Shortcuts section.</td></tr>
-  <tr><td>Check for Updates…</td><td><kbd>Ctrl+U</kbd></td><td>Checks the
-  GitHub Releases page for a newer version and reports the result in a clear
-  message.</td></tr>
-  <tr><td>Check for updates automatically at startup</td><td><kbd>Ctrl+Shift+U</kbd></td>
-  <td>Turns the quiet startup check on or off. When it is on, the program
-  checks at most once a day, a few seconds after the window opens, and only
-  speaks up when a newer version exists.</td></tr>
-  <tr><td>Release Notes on GitHub</td><td><kbd>Ctrl+Shift+R</kbd></td>
-  <td>Opens the release notes page in your web browser.</td></tr>
+  <tr><td>Help Contents</td><td><kbd>F1</kbd></td><td>Opens the help window: the list of topics on one side and the topic text on the other. Arrows choose a topic, Enter reads it, Escape goes back to the list, F6 switches between them.</td></tr>
+  <tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+/</kbd></td><td>Opens the help window at the keyboard shortcut list.</td></tr>
+  <tr><td>Accessibility Guide</td><td><kbd>Shift+F1</kbd></td><td>Opens the help window at the accessibility topic: screen readers, keyboard use, high contrast and sounds.</td></tr>
+  <tr><td>Troubleshooting</td><td><kbd>Ctrl+F1</kbd></td><td>Opens the help window at the troubleshooting topic.</td></tr>
+  <tr><td>Open Log Folder</td><td><kbd>Ctrl+Shift+V</kbd></td><td>Opens the folder with the log file, for diagnosing problems.</td></tr>
   <tr><td>Report a Problem</td><td><kbd>Ctrl+Shift+B</kbd></td><td>Offers email to <a href="mailto:iman.rammal@gmail.com">iman.rammal@gmail.com</a>, copying the address, or GitHub reporting.</td></tr>
-  <tr><td>License Agreement</td><td><kbd>Ctrl+Shift+G</kbd></td><td>The
-  License Agreement section of the combined guide. The program is for
-  noncommercial use only.</td></tr>
-  <tr><td>About</td><td><kbd>F12</kbd></td><td>Version, accessibility
-  statement, privacy, libraries, license summary and the contact details of
-  the author (section 15).</td></tr>
-  
-  
-  <tr><td>Open Log Folder</td><td><kbd>Ctrl+Shift+V</kbd></td><td>The folder
-  with the log file (section 13).</td></tr>
+  <tr><td>Check for Updates…</td><td><kbd>Ctrl+U</kbd></td><td>Checks the GitHub Releases page for a newer version and reports the result in a clear message.</td></tr>
+  <tr><td>Check for updates automatically at startup</td><td><kbd>Ctrl+Shift+U</kbd></td><td>Not in the menu; the shortcut, or the General page of App Settings, turns the quiet startup check on or off.</td></tr>
+  <tr><td>Release Notes on GitHub</td><td><kbd>Ctrl+Shift+R</kbd></td><td>Opens the release notes page in your web browser.</td></tr>
+  <tr><td>Licence and Activation…</td><td><kbd>Ctrl+F12</kbd></td><td>Licence status, the free trial, Paste key and activate, and Buy Pro.</td></tr>
+  <tr><td>License Agreement</td><td><kbd>Ctrl+Shift+G</kbd></td><td>Opens the full License Agreement.</td></tr>
+  <tr><td>About</td><td><kbd>F12</kbd></td><td>Version, edition, accessibility statement, privacy, libraries, and links to the project page and the author.</td></tr>
 </table>
 <p>The combined guide is saved as <code>help\user_guide.html</code> inside
 the program folder. The two detailed documents ship with the program under
@@ -522,12 +510,65 @@ can open them from the file system at any time, even while the program is
 closed.</p>
 </section>
 
-<section id="contact"><h2>15. Contact the author</h2><p><strong>Iman Rammal</strong><br>Braille Training Specialist<br>NVDA Certified Expert<br>Microsoft Word with NVDA Certified Expert<br>JAWS Certified<br>Assistive technology trainer<br>Translator / interpreter</p><address><p>Email: <a href="mailto:iman.rammal@gmail.com">iman.rammal@gmail.com</a><br>YouTube: <a href="https://www.youtube.com/@ihrammal">https://www.youtube.com/@ihrammal</a><br>Telegram: <a href="https://t.me/ihrammal">https://t.me/ihrammal</a><br>Facebook: <a href="https://www.facebook.com/ihrammal">https://www.facebook.com/ihrammal</a><br>X: <a href="https://x.com/ihrammal">https://x.com/ihrammal</a><br>TikTok: <a href="https://tiktok.com/ihrammal">https://tiktok.com/ihrammal</a></p></address></section>
+<section id="pro">
+<h2>15. Pro edition: features, free trial and licence</h2>
+<p>Everything described above is free and stays free. Accessible Media
+Transcriber Pro adds tools for people who caption professionally. Every Pro
+item is in the Pro menu (Alt+P). In the free edition, choosing a Pro item
+explains the feature and offers a 14-day free trial or the licence window.
+Licence checks happen on this computer; nothing is sent over the internet.</p>
+<h3>Pro features</h3>
+<ul>
+<li><strong>Export to more formats</strong> (Ctrl+Shift+F): WebVTT (.vtt) for
+web players, a Word document with a real Title heading (.docx), an accessible
+HTML transcript with a heading and a numbered list, a CSV table and JSON data,
+together with .srt and .txt. Tick several formats and they are saved in one
+folder in one step. Arabic transcripts are marked right to left.</li>
+<li><strong>Find and replace</strong> (Ctrl+F, Ctrl+H, F3 and Shift+F3): the line
+where a match is found is read aloud. Replace all never changes timestamps,
+and one Ctrl+Z undoes it.</li>
+<li><strong>Glossary and corrections</strong> (Ctrl+Shift+K): names and terms help
+the recogniser spell them. Corrections such as "Iman Ramal = Iman Rammal" are
+applied after every transcription and translation, as whole words in any
+capitalisation.</li>
+<li><strong>Shift all timings</strong> (Ctrl+J): moves every caption earlier or
+later by a number of seconds, to fix subtitles that are out of sync.</li>
+<li><strong>Line length and long captions</strong> (Ctrl+L): wraps captions at a
+maximum number of characters per line (42 by default) and splits captions that
+need more lines (2 by default), sharing the time between the parts.</li>
+<li><strong>Caption style for video</strong> (Ctrl+Shift+O): text size, colour,
+background box and top or bottom position for the videos you render.</li>
+<li><strong>Caption check and statistics</strong> (Ctrl+Shift+I): words, words per
+minute and time on screen, and every caption that is too fast to read (above
+20 characters per second), too short (under 1 second), too long (over 7
+seconds), too wide, has too many lines or overlaps the one before. The report
+can be copied.</li>
+<li><strong>Batch transcription</strong> also applies the corrections and saves the
+chosen Pro formats for every file.</li>
+</ul>
+<h3>Free trial</h3>
+<p>Choose any Pro item and then Start free trial, or open Help, Licence and Activation (Ctrl+F12). The trial lasts 14 days and can be used once on each
+computer. The window title says "Pro trial" with the days left. When the trial
+ends the free features keep working, and your Pro settings are kept.</p>
+<h3>Buying and activating</h3>
+<p>Choose Buy Pro in the licence window. You receive a licence key by email.
+Copy the key from the email (you can copy the whole email), press Ctrl+F12
+and choose <em>Paste key and activate</em> (<kbd>Alt+P</kbd>): the key is pasted and
+checked in one step, and the result is announced. You can also paste the key into
+the Licence key box and press <kbd>Enter</kbd>, or choose Load key from file. Spaces,
+line breaks and the other text of the email do not matter. The
+window title then ends with "Pro", and the About page (F12) shows who the
+licence belongs to. Keep the email: you need the key again after reinstalling
+Windows. Remove licence from this computer takes the key off a computer you no
+longer use.</p>
+</section>
+
+<section id="contact"><h2>16. Contact the author</h2><p><strong>Iman Rammal</strong><br>Braille Training Specialist<br>NVDA Certified Expert<br>Microsoft Word with NVDA Certified Expert<br>JAWS Certified<br>Assistive technology trainer<br>Translator / interpreter</p><address><p>Email: <a href="mailto:iman.rammal@gmail.com">iman.rammal@gmail.com</a><br>YouTube: <a href="https://www.youtube.com/@ihrammal">https://www.youtube.com/@ihrammal</a><br>Telegram: <a href="https://t.me/ihrammal">https://t.me/ihrammal</a><br>Facebook: <a href="https://www.facebook.com/sawaaccess">https://www.facebook.com/sawaaccess</a><br>X: <a href="https://x.com/ihrammal">https://x.com/ihrammal</a><br>TikTok: <a href="https://www.tiktok.com/@ihrammal">https://www.tiktok.com/@ihrammal</a></p></address></section>
 
 <section id="license">
-<h2>16. License</h2>
-<p>Version 1.3.1 is for noncommercial use only: it is free for personal,
-educational, research and non-commercial use. The full text is in the
+<h2>17. License</h2>
+<p>Version 1.4.0 is for noncommercial use only: it is free for personal,
+educational, research and non-commercial use. A paid Pro licence also allows the licensee's own professional or commercial work with the program and its output, but not reselling the program (agreement section 2A). The full text is in the
 License Agreement section of the combined guide, reached by Help &rarr;
 <em>License Agreement</em> (<kbd>Ctrl+Shift+G</kbd>), and the licensed text
 in English or Arabic also ships inside the program
@@ -541,9 +582,9 @@ moviepy, srt and requests, each under its own license.</p>
 <footer>
   <p><a href="#top">Back to the top of the guide</a> &middot;
   <a href="shortcuts.html">Detailed shortcut list</a> &middot;
-  Accessible Media Transcriber 1.3.1 &copy; Iman Rammal</p>
+  Accessible Media Transcriber 1.4.0 &copy; Iman Rammal</p>
 </footer>
 
-<section id="current-commands"><h2>Current commands and keyboard shortcuts</h2><p>Accessibility, recovery, text size, and automatic update options are in Preferences. Tools offers batch transcription. Audio recordings can be rendered as captioned MP4 files with a plain background.</p><table><tbody><tr><td>Open Audio or Video...</td><td><kbd>Ctrl+O</kbd></td></tr><tr><td>Import .srt…</td><td><kbd>Ctrl+I</kbd></td></tr><tr><td>Export .srt…</td><td><kbd>Ctrl+S</kbd></td></tr><tr><td>Export transcript or subtitles...</td><td><kbd>Ctrl+E</kbd></td></tr><tr><td>Render Subtitled Video…</td><td><kbd>Ctrl+R</kbd></td></tr><tr><td>Open Output Folder</td><td><kbd>Ctrl+Shift+W</kbd></td></tr><tr><td>Exit</td><td><kbd>Ctrl+Q</kbd></td></tr><tr><td>Add Row</td><td><kbd>Ctrl+Shift+N</kbd></td></tr><tr><td>Delete Selected Row</td><td><kbd>Ctrl+Shift+D</kbd></td></tr><tr><td>Copy Results</td><td><kbd>Ctrl+Shift+C</kbd></td></tr><tr><td>Preferences…</td><td><kbd>Ctrl+,</kbd></td></tr><tr><td>Interface in English</td><td><kbd>Ctrl+Shift+1</kbd></td></tr><tr><td>الواجهة بالعربية</td><td><kbd>Ctrl+Shift+2</kbd></td></tr><tr><td>Accessibility Settings…</td><td><kbd>Ctrl+Shift+A</kbd></td></tr><tr><td>High Contrast Theme</td><td><kbd>Ctrl+Shift+H</kbd></td></tr><tr><td>Larger Focus Indicators</td><td><kbd>Ctrl+Shift+L</kbd></td></tr><tr><td>Simplified Layout</td><td><kbd>Ctrl+Shift+S</kbd></td></tr><tr><td>Announce Progress</td><td><kbd>Ctrl+Shift+P</kbd></td></tr><tr><td>Play Sounds</td><td><kbd>Ctrl+Shift+M</kbd></td></tr><tr><td>Show timestamps</td><td><kbd>Ctrl+Shift+T</kbd></td></tr><tr><td>Batch transcription...</td><td><kbd>Ctrl+B</kbd></td></tr><tr><td>Transcribe</td><td><kbd>Ctrl+T</kbd></td></tr><tr><td>Translate</td><td><kbd>Ctrl+Shift+Y</kbd></td></tr><tr><td>Extract Audio</td><td><kbd>Ctrl+Shift+E</kbd></td></tr><tr><td>Cancel Task</td><td><kbd>Ctrl+Shift+X</kbd></td></tr><tr><td>Download Tiny Model (fastest)</td><td><kbd>Ctrl+1</kbd></td></tr><tr><td>Download Base Model (bundled)</td><td><kbd>Ctrl+2</kbd></td></tr><tr><td>Download Small Model</td><td><kbd>Ctrl+3</kbd></td></tr><tr><td>Download Medium model</td><td><kbd>Ctrl+4</kbd></td></tr><tr><td>Download Large v3 model</td><td><kbd>Ctrl+5</kbd></td></tr><tr><td>Download Turbo model</td><td><kbd>Ctrl+6</kbd></td></tr><tr><td>Model Status</td><td><kbd>Ctrl+0</kbd></td></tr><tr><td>User Guide</td><td><kbd>F1</kbd></td></tr><tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+/</kbd></td></tr><tr><td>Check for Updates…</td><td><kbd>Ctrl+U</kbd></td></tr><tr><td>Check for updates automatically at startup</td><td><kbd>Ctrl+Shift+U</kbd></td></tr><tr><td>Release Notes on GitHub</td><td><kbd>Ctrl+Shift+R</kbd></td></tr><tr><td>Report a Problem</td><td><kbd>Ctrl+Shift+B</kbd></td></tr><tr><td>License Agreement</td><td><kbd>Ctrl+Shift+G</kbd></td></tr><tr><td>About</td><td><kbd>F12</kbd></td></tr><tr><td>Open Log Folder</td><td><kbd>Ctrl+Shift+V</kbd></td></tr></tbody></table></section>
+<section id="current-commands"><h2>Current commands and keyboard shortcuts</h2><p>Accessibility, recovery, text size, and automatic update options are in App Settings. Tools offers batch transcription. Audio recordings can be rendered as captioned MP4 files with a plain background. The Pro menu holds the Pro features; in the free edition each one offers the 14-day free trial.</p><table><tbody><tr><td>Open Audio or Video...</td><td><kbd>Ctrl+O</kbd></td></tr><tr><td>Import .srt…</td><td><kbd>Ctrl+I</kbd></td></tr><tr><td>Export .srt…</td><td><kbd>Ctrl+S</kbd></td></tr><tr><td>Export transcript or subtitles...</td><td><kbd>Ctrl+E</kbd></td></tr><tr><td>Render Subtitled Video…</td><td><kbd>Ctrl+R</kbd></td></tr><tr><td>Open Output Folder</td><td><kbd>Ctrl+Shift+W</kbd></td></tr><tr><td>Exit</td><td><kbd>Ctrl+Q</kbd></td></tr><tr><td>Add Row</td><td><kbd>Ctrl+Shift+N</kbd></td></tr><tr><td>Delete Selected Row</td><td><kbd>Ctrl+Shift+D</kbd></td></tr><tr><td>Copy Results</td><td><kbd>Ctrl+Shift+C</kbd></td></tr><tr><td>App Settings…</td><td><kbd>Ctrl+,</kbd></td></tr><tr><td>Accessibility Settings…</td><td><kbd>Ctrl+Shift+A</kbd></td></tr><tr><td>Interface in English</td><td><kbd>Ctrl+Shift+1</kbd></td></tr><tr><td>Interface in Arabic</td><td><kbd>Ctrl+Shift+2</kbd></td></tr><tr><td>High Contrast Theme</td><td><kbd>Ctrl+Shift+H</kbd></td></tr><tr><td>Larger Focus Indicators</td><td><kbd>Ctrl+Shift+L</kbd></td></tr><tr><td>Simplified Layout</td><td><kbd>Ctrl+Shift+S</kbd></td></tr><tr><td>Announce Progress</td><td><kbd>Ctrl+Shift+P</kbd></td></tr><tr><td>Play Sounds</td><td><kbd>Ctrl+Shift+M</kbd></td></tr><tr><td>Show timestamps</td><td><kbd>Ctrl+Shift+T</kbd></td></tr><tr><td>Batch transcription...</td><td><kbd>Ctrl+B</kbd></td></tr><tr><td>Transcribe</td><td><kbd>Ctrl+T</kbd></td></tr><tr><td>Translate</td><td><kbd>Ctrl+Shift+Y</kbd></td></tr><tr><td>Extract Audio</td><td><kbd>Ctrl+Shift+E</kbd></td></tr><tr><td>Cancel Task</td><td><kbd>Ctrl+Shift+X</kbd></td></tr><tr><td>Export to more formats...</td><td><kbd>Ctrl+Shift+F</kbd></td></tr><tr><td>Find...</td><td><kbd>Ctrl+F</kbd></td></tr><tr><td>Replace...</td><td><kbd>Ctrl+H</kbd></td></tr><tr><td>Find next</td><td><kbd>F3</kbd></td></tr><tr><td>Find previous</td><td><kbd>Shift+F3</kbd></td></tr><tr><td>Glossary and corrections...</td><td><kbd>Ctrl+Shift+K</kbd></td></tr><tr><td>Shift all timings...</td><td><kbd>Ctrl+J</kbd></td></tr><tr><td>Line length and long captions...</td><td><kbd>Ctrl+L</kbd></td></tr><tr><td>Caption style for video...</td><td><kbd>Ctrl+Shift+O</kbd></td></tr><tr><td>Caption check and statistics...</td><td><kbd>Ctrl+Shift+I</kbd></td></tr><tr><td>Download Tiny Model (fastest)</td><td><kbd>Ctrl+1</kbd></td></tr><tr><td>Download Base Model (bundled)</td><td><kbd>Ctrl+2</kbd></td></tr><tr><td>Download Small Model</td><td><kbd>Ctrl+3</kbd></td></tr><tr><td>Download Medium model</td><td><kbd>Ctrl+4</kbd></td></tr><tr><td>Download Large v3 model</td><td><kbd>Ctrl+5</kbd></td></tr><tr><td>Download Turbo model</td><td><kbd>Ctrl+6</kbd></td></tr><tr><td>Model Status</td><td><kbd>Ctrl+0</kbd></td></tr><tr><td>Help Contents</td><td><kbd>F1</kbd></td></tr><tr><td>Keyboard Shortcuts</td><td><kbd>Ctrl+/</kbd></td></tr><tr><td>Accessibility Guide</td><td><kbd>Shift+F1</kbd></td></tr><tr><td>Troubleshooting</td><td><kbd>Ctrl+F1</kbd></td></tr><tr><td>Open Log Folder</td><td><kbd>Ctrl+Shift+V</kbd></td></tr><tr><td>Report a Problem</td><td><kbd>Ctrl+Shift+B</kbd></td></tr><tr><td>Contact Us</td><td><kbd>Ctrl+Alt+C</kbd></td></tr><tr><td>Check for Updates…</td><td><kbd>Ctrl+U</kbd></td></tr><tr><td>Check for updates automatically at startup</td><td><kbd>Ctrl+Shift+U</kbd></td></tr><tr><td>Release Notes on GitHub</td><td><kbd>Ctrl+Shift+R</kbd></td></tr><tr><td>Licence and Activation…</td><td><kbd>Ctrl+F12</kbd></td></tr><tr><td>License Agreement</td><td><kbd>Ctrl+Shift+G</kbd></td></tr><tr><td>About</td><td><kbd>F12</kbd></td></tr></tbody></table></section>
 </body>
 </html>

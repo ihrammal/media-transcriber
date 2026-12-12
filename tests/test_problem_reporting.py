@@ -53,7 +53,7 @@ def test_email_launch_result_and_fallback(qapp, profile, monkeypatch, opened):
 
 def test_menu_opens_reporting_choices_instead_of_browser(qapp, profile, monkeypatch):
     import help_menu
-    from vid_trans_app import MainWindow
+    from media_transcriber_app import MainWindow
     window = MainWindow("en")
     calls = []
     monkeypatch.setattr(help_menu, "report_problem", calls.append)

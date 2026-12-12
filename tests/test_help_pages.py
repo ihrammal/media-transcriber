@@ -21,6 +21,7 @@ TOPICS = (
     "timestamps",
     "editing",
     "exporting",
+    "pro",
     "accessibility",
     "troubleshooting",
     "shortcuts",
@@ -32,9 +33,9 @@ TOPICS = (
 
 @pytest.fixture()
 def window(qapp, profile):
-    import vid_trans_app
+    import media_transcriber_app
 
-    win = vid_trans_app.MainWindow("en")
+    win = media_transcriber_app.MainWindow("en")
     yield win
     win.deleteLater()
     qapp.processEvents()
@@ -355,10 +356,10 @@ def test_the_shortcut_dialog_opens_on_the_shortcut_topic_in_words(window):
 
 def test_the_arabic_help_dialog_flips_to_right_to_left(qapp, profile):
     from PySide6.QtWidgets import QApplication
-    import vid_trans_app
+    import media_transcriber_app
     import vt_help
 
-    win = vid_trans_app.MainWindow("ar")
+    win = media_transcriber_app.MainWindow("ar")
     try:
         dlg = win._open_help()
         assert dlg.layoutDirection().value == 1  # RightToLeft

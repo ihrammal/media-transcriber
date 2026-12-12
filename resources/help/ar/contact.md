@@ -11,11 +11,12 @@
 
 البريد الإلكتروني: iman.rammal@gmail.com
 
+- صفحة المشروع: https://github.com/ihrammal/media-transcriber
 - يوتيوب: https://www.youtube.com/@ihrammal
 - تيليجرام: https://t.me/ihrammal
-- فيسبوك: https://www.facebook.com/ihrammal
+- فيسبوك: https://www.facebook.com/sawaaccess
 - إكس: https://x.com/ihrammal
-- تيك توك: https://tiktok.com/ihrammal
+- تيك توك: https://www.tiktok.com/@ihrammal
 
 ## قبل أن تكتب
 

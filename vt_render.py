@@ -23,12 +23,21 @@ FONT_PATH = pick_font()
 _FONT_FAMILIES = {}
 
 
-def caption_clip(text, font_size, width, font_path=None):
+def caption_clip(text, font_size, width, font_path=None, style=None):
     """Use Qt text shaping so Arabic stays joined and bidirectional text is correct.
 
     Pillow wheels on Windows may lack RAQM; Qt is already shipped with the app.
     A document also wraps long captions within the video frame.
+
+    ``style`` (Pro caption style) may set ``color`` (a #RRGGBB text colour),
+    ``background`` (box opacity 0-255; 0 draws no box) and ``outline``
+    (outline width in pixels).  Without it the classic look is kept: white
+    text, thin black outline, semi-transparent black box.
     """
+    style = style or {}
+    text_color = str(style.get("color") or "#FFFFFF")
+    box_alpha = max(0, min(255, int(style.get("background", 180))))
+    outline = max(0, min(6, int(style.get("outline", 1))))
     import numpy as np
     from moviepy import ImageClip
     from PySide6.QtCore import Qt
@@ -51,16 +60,17 @@ def caption_clip(text, font_size, width, font_path=None):
     document.setPlainText(text)
     cursor = QTextCursor(document)
     cursor.select(QTextCursor.SelectionType.Document)
-    style = QTextCharFormat()
-    style.setForeground(QColor("white"))
-    style.setTextOutline(QPen(QColor("black"), 1))
-    cursor.mergeCharFormat(style)
+    char_format = QTextCharFormat()
+    char_format.setForeground(QColor(text_color))
+    if outline:
+        char_format.setTextOutline(QPen(QColor("black"), outline))
+    cursor.mergeCharFormat(char_format)
     block = cursor.blockFormat()
     block.setAlignment(Qt.AlignmentFlag.AlignHCenter)
     cursor.mergeBlockFormat(block)
     document.setTextWidth(width)
     image = QImage(width, int(document.size().height()) + 2, QImage.Format.Format_RGBA8888)
-    image.fill(QColor(0, 0, 0, 180))
+    image.fill(QColor(0, 0, 0, box_alpha))
     painter = QPainter(image)
     document.drawContents(painter)
     painter.end()

@@ -73,3 +73,9 @@ credentials.json
 /test-results/
 .venv-release/
 VidTransDiagnostic.spec
+
+# Pro licence signing material and customer records live ONLY in the separate
+# key generator folder; never commit them even if copied here by mistake.
+private_key.json
+issued_keys.csv
+issued keys/

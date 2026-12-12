@@ -12,8 +12,9 @@ from PyInstaller.archive.readers import CArchiveReader
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
-    "vid_trans_app", "vt_i18n", "vt_a11y", "vt_settings", "vt_setup",
+    "media_transcriber_app", "vt_i18n", "vt_a11y", "vt_settings", "vt_setup",
     "vt_prefs", "vt_api", "vt_workers", "vt_batch", "vt_session", "help_menu",
+    "vt_license", "vt_ed25519", "vt_pro", "vt_pro_ui", "vt_i18n_pro",
 )
 
 
@@ -38,7 +39,7 @@ def verify(executable):
     for module in MODULES:
         packaged = (
             marshal.loads(archive.extract(module))
-            if module == "vid_trans_app" else pyz.extract(module)
+            if module == "media_transcriber_app" else pyz.extract(module)
         )
         source = compile(
             (ROOT / (module + ".py")).read_text(encoding="utf-8"),
@@ -54,6 +55,6 @@ def verify(executable):
 if __name__ == "__main__":
     executable = (
         Path(sys.argv[1]) if len(sys.argv) > 1 else
-        ROOT / "dist" / "AccessibleVideoTranscriber" / "AccessibleVideoTranscriber.exe"
+        ROOT / "dist" / "AccessibleMediaTranscriber" / "AccessibleMediaTranscriber.exe"
     )
     raise SystemExit(0 if verify(executable) else 1)

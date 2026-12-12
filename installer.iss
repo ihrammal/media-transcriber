@@ -1,15 +1,15 @@
-; Inno Setup script for Accessible Video Transcriber and Translator
+; Inno Setup script for Accessible Media Transcriber
 ; Requires Inno Setup 6.3 or newer (needed for the x64compatible setting).
 ;
-; OldAppGuid is the AppId of the OLD installer (installer\VidTrans.iss), so the
+; OldAppGuid is the AppId of the OLD installer (the retired 1.1 installer script), so the
 ; old per-user copy can be found and removed. Keep the single braces here.
 
 #define AppName "Accessible Media Transcriber"
-#define AppVersion "1.3.1"
+#define AppVersion "1.4.0"
 #define AppPublisher "Iman Rammal"
-#define ExeName "AccessibleVideoTranscriber.exe"
+#define ExeName "AccessibleMediaTranscriber.exe"
 #ifndef DistFolder
-  #define DistFolder "dist\AccessibleVideoTranscriber"
+  #define DistFolder "dist\AccessibleMediaTranscriber"
 #endif
 #define OldFolderName "Accessible Video Transcriber"
 #define OldAppGuid "{0ABD1C2E-8F42-4D3A-9CBD-6E3F7A2C1B04}"
@@ -55,6 +55,9 @@ RestartApplications=no
 ; 64-bit install into the real Program Files folder
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
+; The bundled Qt and Python need Windows 10 or newer; Setup says so instead of
+; installing a program that cannot start.
+MinVersion=10.0
 
 ; Default is all users (needs administrator). The dialog option makes Setup
 ; ask at the start: install for all users, or for the current user only.
@@ -101,8 +104,8 @@ english.Base=Base - balanced, about 145 MB (recommended)
 arabic.Base=أساسي (Base) - متوازن، نحو ١٤٥ ميغابايت (موصى به)
 english.Small=Small - about 484 MB, needs more memory
 arabic.Small=صغير (Small) - نحو ٤٨٤ ميغابايت، يحتاج إلى ذاكرة أكثر
-english.OlderCopy=An older copy of Accessible Video Transcriber was found in this folder:
-arabic.OlderCopy=عُثر على نسخة سابقة من مفرّغ الفيديو الميسّر في هذا المجلد:
+english.OlderCopy=An older copy of Accessible Media Transcriber was found in this folder:
+arabic.OlderCopy=عُثر على نسخة سابقة من مفرّغ الوسائط الميسّر في هذا المجلد:
 english.RemoveOlder=It must be removed before the new version can be installed. Your settings and saved files in your user data folder are not deleted.
 arabic.RemoveOlder=يجب إزالة النسخة السابقة قبل تثبيت الإصدار الجديد. لن تُحذف الإعدادات والملفات المحفوظة في مجلد بيانات المستخدم.
 english.RemoveQuestion=Remove the older copy now and continue?
@@ -146,6 +149,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#ExeName}"; WorkingDir: "{ap
 Type: files; Name: "{app}\installed-model.ini"
 
 [InstallDelete]
+Type: files; Name: "{app}\AccessibleVideoTranscriber.exe"
 Type: files; Name: "{autodesktop}\{#AppName}.lnk"; Tasks: not desktopicon
 Type: files; Name: "{group}\{#AppName}.lnk"; Tasks: not startmenuicon
 #ifndef ValidationInstall
