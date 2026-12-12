@@ -1,14 +1,19 @@
-"""Help topics as web pages, opened in the user's own web browser.
+"""Help as web pages in the user's own browser, laid out like TextBridge's help.
 
-In the Help window the topic text sits in a plain text area, where a screen
-reader reads only the line the cursor is on: pressing Enter on a topic read
-one sentence and seemed to show nothing else, and the shortcut list never
-seemed to appear.  A web page is read the way screen reader users expect:
-headings to jump between, lists, a real table of shortcuts, and links.
+Every page has the same frame, so a screen reader user always knows where
+things are:
 
-Each topic is one file (the browser loses "#anchor" parts of file addresses
-on Windows), with links to the contents and to the previous and next topic.
-The shortcut page is built from the running program, so it always matches.
+- a "Skip to content" link, then a header with the program name and a link
+  to the same page in the other language (English / Arabic);
+- the list of every help topic as links, the current one marked;
+- the topic itself under one level-1 heading, with level-2 sections;
+- a footer with the author.
+
+Keyboard shortcuts are tables, one per menu, the key first and then what it
+does, built from the running program so they always match it.  Each topic is
+its own file, because Windows drops the "#part" of a file address when it
+hands it to the browser.  Both languages are written each time, so the
+language link always works.
 """
 
 from __future__ import annotations
@@ -19,22 +24,39 @@ import os
 import re
 
 import vt_help
+from vt_i18n import TR, tr
 
 __all__ = ["write_pages", "page_for", "CONTENTS_PAGE"]
 
 CONTENTS_PAGE = "index.html"
+LANGS = ("en", "ar")
 
-_STYLE = """
-body { font-family: Segoe UI, Tahoma, Arial, sans-serif; font-size: 1.15em; line-height: 1.6;
-       max-width: 46em; margin: 1.5em auto; padding: 0 1em; color: #111; background: #fff; }
-a { color: #0645ad; } a:focus { outline: 3px solid #000; }
-nav ul { list-style: none; padding: 0; } nav li { margin: .4em 0; }
-table { border-collapse: collapse; margin-bottom: 1em; }
-th, td { border: 1px solid #666; padding: .3em .6em; text-align: start; vertical-align: top; }
-@media (prefers-color-scheme: dark) { body { color: #eee; background: #111; } a { color: #8ab4f8; } }
+# The same style sheet as TextBridge's help: system colours, so dark mode and
+# Windows high contrast are followed, clear focus, wide readable lines.
+CSS = """:root { color-scheme: light dark; font: 112.5%/1.7 "Segoe UI", Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 1.25rem; max-width: 68rem; background: Canvas; color: CanvasText; }
+a { color: LinkText; text-decoration: underline; text-underline-offset: .15em; }
+a:focus-visible { outline: .2rem solid currentColor; outline-offset: .2rem; }
+.skip { display: inline-block; margin-block-end: .5rem; }
+header, nav, footer { border-block-end: 1px solid currentColor; padding-block: .6rem; }
+nav ul { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding-inline-start: 1.25rem; }
+nav [aria-current="page"] { font-weight: bold; }
+main { padding-block: .5rem 1.5rem; }
+h1 { line-height: 1.3; } h2 { margin-block-start: 1.8rem; line-height: 1.4; }
+p, li { overflow-wrap: anywhere; } li { margin-block: .35rem; }
+kbd, code { direction: ltr; unicode-bidi: isolate; font: .95em Consolas, monospace; }
+kbd { border: 1px solid currentColor; border-radius: .2rem; padding: .05em .3em; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-block: 1rem; }
+caption { font-weight: bold; text-align: start; margin-block-end: .5rem; }
+th, td { border: 1px solid currentColor; padding: .6rem; text-align: start; vertical-align: top; }
+th:first-child, td:first-child { min-width: 9rem; }
+@media print { nav, .skip, .language { display: none; } body { max-width: none; font-size: 11pt; } }
 """
 
 
+# ------------------------------------------------------------------ markup
 def _inline(text):
     """Markdown inline marks -> HTML; bare web and email addresses become links."""
     out = html.escape(text, quote=False)
@@ -66,14 +88,15 @@ def markdown_html(text):
         if not line:
             flush()
         elif line.startswith("### "):
-            flush(); parts.append("<h3>%s</h3>" % _inline(line[4:]))
-        elif line.startswith("## "):
-            flush(); parts.append("<h2>%s</h2>" % _inline(line[3:]))
-        elif line.startswith("# "):
-            flush(); parts.append("<h2>%s</h2>" % _inline(line[2:]))
+            flush()
+            parts.append("<h3>%s</h3>" % _inline(line[4:]))
+        elif line.startswith(("## ", "# ")):
+            flush()
+            parts.append("<h2>%s</h2>" % _inline(line.split(" ", 1)[1]))
         elif line.startswith(("- ", "* ")):
             if para:
-                parts.append("<p>%s</p>" % _inline(" ".join(para))); para.clear()
+                parts.append("<p>%s</p>" % _inline(" ".join(para)))
+                para.clear()
             items.append(line[2:].strip())
         else:
             if items:
@@ -83,77 +106,136 @@ def markdown_html(text):
     return "\n".join(parts)
 
 
-def _page(lang, title, body):
-    direction = "rtl" if lang == "ar" else "ltr"
-    return ('<!DOCTYPE html>\n<html lang="%s" dir="%s">\n<head>\n<meta charset="utf-8">\n'
-            "<title>%s</title>\n<style>%s</style>\n</head>\n<body>\n%s\n</body>\n</html>\n"
-            % (lang, direction, html.escape(title), _STYLE, body))
-
-
 def _file(topic_id):
     return re.sub(r"[^A-Za-z0-9_-]+", "-", topic_id) + ".html"
 
 
-def pages_dir(lang):
+# ----------------------------------------------------------------- folders
+def help_root():
     import vt_bootstrap
 
-    return os.path.join(vt_bootstrap.app_data_dir(), "help", lang if lang in ("en", "ar") else "en")
+    return os.path.join(vt_bootstrap.app_data_dir(), "help")
 
 
-def write_pages(lang, window):
-    """Write every topic page and the contents; return {topic id: path}."""
-    t = window.t
+def pages_dir(lang):
+    return os.path.join(help_root(), lang if lang in LANGS else "en")
+
+
+# --------------------------------------------------------------- shortcuts
+def _translator(from_lang, to_lang):
+    """Turn a label shown in *from_lang* into the same label in *to_lang*."""
+    if from_lang == to_lang:
+        return lambda text: text
+    reverse = {}
+    for key, value in TR.get(from_lang, {}).items():
+        if isinstance(value, str):
+            reverse.setdefault(value.replace("&", ""), key)
+
+    installed = tr(from_lang, "model_installed")
+
+    def convert(text):
+        # A downloaded model's menu item ends with " (installed)".
+        if installed and text.endswith(installed) and text[: -len(installed)] in reverse:
+            return convert(text[: -len(installed)]) + tr(to_lang, "model_installed")
+        key = reverse.get(text)
+        return tr(to_lang, key).replace("&", "") if key else text
+
+    return convert
+
+
+def _shortcut_tables(window, lang):
+    convert = _translator(window.current_lang, lang)
+    out = []
+    for index, (heading, rows) in enumerate(vt_help.shortcut_groups(window, words=False), 1):
+        heading = convert(heading)
+        cells = "\n".join(
+            '<tr><th scope="row"><kbd>%s</kbd></th><td>%s</td></tr>'
+            % (html.escape(keys), html.escape(convert(label)))
+            for label, keys in rows
+        )
+        out.append(
+            '<h2 id="group-%d">%s</h2><div class="table-wrap"><table><caption>%s</caption>'
+            '<thead><tr><th scope="col">%s</th><th scope="col">%s</th></tr></thead>'
+            "<tbody>%s</tbody></table></div>"
+            % (index, html.escape(heading), html.escape(heading),
+               html.escape(tr(lang, "help_col_keys")), html.escape(tr(lang, "help_col_action")), cells)
+        )
+    return "\n".join(out)
+
+
+# ------------------------------------------------------------------- pages
+def _frame(lang, file_name, title, nav_items, main):
+    other = "ar" if lang == "en" else "en"
+    direction = "rtl" if lang == "ar" else "ltr"
+
+    def t(key):
+        return html.escape(tr(lang, key))
+
+    links = "\n".join(
+        '<li><a href="%s"%s>%s</a></li>'
+        % (name, ' aria-current="page"' if name == file_name else "", html.escape(label))
+        for name, label in nav_items
+    )
+    return (
+        '<!doctype html>\n<html lang="%s" dir="%s">\n<head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        '<title>%s — %s</title><link rel="stylesheet" href="../help.css"></head>\n'
+        '<body><a class="skip" href="#main">%s</a>\n'
+        '<header><p><strong>%s</strong> — %s</p><p class="language">'
+        '<a href="../%s/%s" lang="%s" hreflang="%s">%s</a></p></header>\n'
+        '<nav aria-label="%s"><ul>%s</ul></nav>\n'
+        '<main id="main" tabindex="-1"><h1>%s</h1>\n%s\n</main>'
+        "<footer><p>%s</p></footer></body></html>\n"
+        % (lang, direction, html.escape(title), t("app_title"), t("help_skip"),
+           t("app_title"), t("help_offline"),
+           other, file_name, other, other, html.escape(tr(other, "help_this_page_other")),
+           t("help_topics_nav"), links, html.escape(title), main, t("help_footer"))
+    )
+
+
+def _write_language(window, lang):
     folder = pages_dir(lang)
     os.makedirs(folder, exist_ok=True)
-    app_title = t("help_title_guide")
-    entries = []
+    topics = []
     for topic_id in vt_help.TOPIC_ORDER:
         title, body = vt_help._split_title(vt_help.read_topic(lang, topic_id))
-        entries.append((topic_id, title or topic_id, body))
+        topics.append((topic_id, title or topic_id, body))
+    nav = [(CONTENTS_PAGE, tr(lang, "help_contents_page"))]
+    nav += [(_file(tid), title) for tid, title, _body in topics]
 
-    back = '<p><a href="%s">%s</a></p>' % (CONTENTS_PAGE, html.escape(t("help_back_contents")))
     paths = {}
-    links = "".join('<li><a href="%s">%s</a></li>' % (_file(tid), html.escape(title))
-                    for tid, title, _b in entries)
-    contents = ('<h1>%s</h1>\n<nav aria-label="%s"><h2>%s</h2><ul>%s</ul></nav>'
-                % (html.escape(app_title), html.escape(t("help_contents_n")),
-                   html.escape(t("help_contents_n")), links))
+    intro = "<p>%s</p>\n<ul>%s</ul>" % (
+        html.escape(tr(lang, "help_contents_intro")),
+        "".join('<li><a href="%s">%s</a></li>' % (_file(tid), html.escape(title))
+                for tid, title, _body in topics),
+    )
     path = os.path.join(folder, CONTENTS_PAGE)
     with io.open(path, "w", encoding="utf-8") as handle:
-        handle.write(_page(lang, app_title, contents))
+        handle.write(_frame(lang, CONTENTS_PAGE, tr(lang, "help_title_guide"), nav, intro))
     paths["contents"] = path
 
-    for index, (tid, title, body) in enumerate(entries):
+    for tid, title, body in topics:
         main = markdown_html(body)
         if tid == "shortcuts":
-            main += _shortcut_tables(window)
-        nav = []
-        if index > 0:
-            nav.append('<a href="%s">%s</a>' % (_file(entries[index - 1][0]),
-                       html.escape(t("help_prev_topic", topic=entries[index - 1][1]))))
-        if index + 1 < len(entries):
-            nav.append('<a href="%s">%s</a>' % (_file(entries[index + 1][0]),
-                       html.escape(t("help_next_topic", topic=entries[index + 1][1]))))
-        page = "%s\n<main><h1>%s</h1>\n%s</main>\n<nav><p>%s</p></nav>\n%s" % (
-            back, html.escape(title), main, " | ".join(nav), back)
+            main += "\n" + _shortcut_tables(window, lang)
         path = os.path.join(folder, _file(tid))
         with io.open(path, "w", encoding="utf-8") as handle:
-            handle.write(_page(lang, "%s - %s" % (title, app_title), page))
+            handle.write(_frame(lang, _file(tid), title, nav, main))
         paths[tid] = path
     return paths
 
 
-def _shortcut_tables(window):
-    t = window.t
-    out = []
-    for heading, rows in vt_help.shortcut_groups(window):
-        cells = "".join("<tr><td>%s</td><td>%s</td></tr>" % (html.escape(label), html.escape(words))
-                        for label, words in rows)
-        out.append('<h2>%s</h2><table><thead><tr><th scope="col">%s</th><th scope="col">%s</th>'
-                   "</tr></thead><tbody>%s</tbody></table>"
-                   % (html.escape(heading), html.escape(t("help_col_action")),
-                      html.escape(t("help_col_keys")), cells))
-    return "\n".join(out)
+def write_pages(lang, window):
+    """Write the pages of both languages; return {topic id: path} for *lang*."""
+    os.makedirs(help_root(), exist_ok=True)
+    with io.open(os.path.join(help_root(), "help.css"), "w", encoding="utf-8") as handle:
+        handle.write(CSS)
+    result = {}
+    for each in LANGS:
+        paths = _write_language(window, each)
+        if each == (lang if lang in LANGS else "en"):
+            result = paths
+    return result
 
 
 def page_for(lang, window, topic_id=None):

@@ -422,7 +422,7 @@ def test_shortcuts_open_as_a_web_page_with_a_table(window, opened_help_pages):
     assert page.endswith("shortcuts.html")
     with io.open(page, encoding="utf-8") as handle:
         html = handle.read()
-    assert "<table>" in html and "Control plus O" in html and "F5" in html
+    assert "<table>" in html and "<kbd>Ctrl+O</kbd>" in html and "F5" in html
     assert 'href="index.html"' in html, "every page links back to the contents"
 
 
@@ -434,8 +434,11 @@ def test_contents_page_links_every_topic_and_contact_links_work(window, opened_h
     window.open_help_page(None)
     index = opened_help_pages[-1]
     with io.open(index, encoding="utf-8") as handle:
-        links = re.findall(r'<a href="([^"]+)">', handle.read())
+        page = handle.read()
+    links = set(re.findall(r'<a href="([^"/]+\.html)"', page)) - {"index.html"}
     assert len(links) == len(TOPICS)
+    assert '<a class="skip" href="#main">' in page
+    assert 'href="../ar/index.html"' in page, "a link to the same page in Arabic"
     for link in links:
         assert os.path.isfile(os.path.join(os.path.dirname(index), link)), link
     window.open_help_page("contact")

@@ -58,20 +58,22 @@ def test_settings_and_help_menus(qapp, profile, lang):
         qapp.processEvents()
 
 
-def test_help_topics_open_from_the_menu(qapp, profile):
+def test_help_topics_open_from_the_menu(qapp, profile, opened_help_pages):
+    """Like TextBridge: each Help item opens its own page in the browser."""
     import media_transcriber_app
 
     win = media_transcriber_app.MainWindow("en")
     try:
         help_menu = _menus(win)[win.t("menu_help")]
-        for key, topic in (("act_help_accessibility", "accessibility"),
-                           ("act_help_troubleshooting", "troubleshooting")):
+        for key, page in (("act_user_guide", "index.html"),
+                          ("act_shortcuts", "shortcuts.html"),
+                          ("act_help_accessibility", "accessibility.html"),
+                          ("act_help_troubleshooting", "troubleshooting.html"),
+                          ("act_contact", "contact.html")):
             action = next(a for a in _items(help_menu) if a.text() == win.t(key))
             action.trigger()
             qapp.processEvents()
-            dlg = win._help_dlg
-            assert dlg is not None and dlg.isVisible()
-            dlg.close()
+            assert opened_help_pages[-1].endswith(page), key
     finally:
         win.deleteLater()
         qapp.processEvents()

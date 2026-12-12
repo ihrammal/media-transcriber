@@ -172,9 +172,9 @@ def build_help_menu(window):
     make(menu, "act_user_guide", window.show_user_guide, "F1")
     make(menu, "act_shortcuts", window.show_shortcuts, "Ctrl+/")
     make(menu, "act_help_accessibility",
-         lambda: window._open_help("accessibility", focus_text=True), "Shift+F1")
+         lambda: window.show_help_topic("accessibility"), "Shift+F1")
     make(menu, "act_help_troubleshooting",
-         lambda: window._open_help("troubleshooting", focus_text=True), "Ctrl+F1")
+         lambda: window.show_help_topic("troubleshooting"), "Ctrl+F1")
     menu.addSeparator()
 
     make(menu, "act_open_log", window.open_log_folder, "Ctrl+Shift+V")
@@ -185,7 +185,7 @@ def build_help_menu(window):
         "Ctrl+Shift+B",
     )
     # Contact Us: the author's email, website and social links (the contact help topic).
-    make(menu, "act_contact", lambda: window._open_help("contact", focus_text=True), "Ctrl+Alt+C")
+    make(menu, "act_contact", lambda: window.show_help_topic("contact"), "Ctrl+Alt+C")
     menu.addSeparator()
 
     make(menu, "act_check_updates", lambda: run_check(window, False), "Ctrl+U")

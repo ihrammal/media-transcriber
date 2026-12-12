@@ -52,17 +52,19 @@ WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
 
-; 64-bit install into the real Program Files folder
+; 64-bit install (the 64-bit Programs folder of the current user)
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; The bundled Qt and Python need Windows 10 or newer; Setup says so instead of
 ; installing a program that cannot start.
 MinVersion=10.0
 
-; Default is all users (needs administrator). The dialog option makes Setup
-; ask at the start: install for all users, or for the current user only.
-PrivilegesRequired=admin
-PrivilegesRequiredOverridesAllowed=dialog
+; Installs for the current user, like BrailleBuddy: no administrator prompt
+; and no "all users or only me" question, so Setup opens straight on its
+; first page and the automatic update can run without asking either.
+; {autopf} then means %LOCALAPPDATA%\Programs.
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -229,12 +229,14 @@ def key_words(sequence):
     return " plus ".join(words)
 
 
-def shortcut_groups(window):
+def shortcut_groups(window, words=True):
     """[(group heading, [(action label, shortcut in words)])] from the menus.
 
     The groups and the shortcuts are read from the running program, so the
-    help can never list a shortcut the program does not have.
+    help can never list a shortcut the program does not have.  With
+    ``words=False`` the keys stay as written on the keyboard ("Ctrl+O").
     """
+    spell = key_words if words else (lambda sequence: str(sequence))
     groups = []
     for menu_action in window.menuBar().actions():
         menu = menu_action.menu()
@@ -248,7 +250,7 @@ def shortcut_groups(window):
             if not sequence:
                 continue
             label = action.text().replace("&", "").replace("&&", "&")
-            rows.append((label, key_words(sequence)))
+            rows.append((label, spell(sequence)))
         if rows:
             groups.append((menu_action.text().replace("&", ""), rows))
     extras = []
@@ -256,13 +258,13 @@ def shortcut_groups(window):
                     for action in top.menu().actions()}
     for action, _key in window._action_map:
         if id(action) not in menu_actions and not action.shortcut().isEmpty():
-            extras.append((action.text().replace("&", ""), key_words(action.shortcut().toString())))
+            extras.append((action.text().replace("&", ""), spell(action.shortcut().toString())))
     start = getattr(window, "start_button", None)
     if start is not None and not start.shortcut().isEmpty():
         extras.append(
-            (window.t("btn_start"), key_words(start.shortcut().toString()))
+            (window.t("btn_start").replace("&", ""), spell(start.shortcut().toString()))
         )
-    extras.append((window.t("act_close_window"), key_words("Alt+F4")))
+    extras.append((window.t("act_close_window"), spell("Alt+F4")))
     if extras:
         groups.append((window.t("short_group_main"), extras))
     return groups

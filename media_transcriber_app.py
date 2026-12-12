@@ -1539,7 +1539,18 @@ class MainWindow(QMainWindow):
         return dlg
 
     def show_user_guide(self):
-        return self._open_help()
+        """F1: the help contents as a web page; the Help window if that fails."""
+        return self.show_help_topic(None)
+
+    def show_help_topic(self, topic_id):
+        """Open one help topic in the browser, like TextBridge's Help menu.
+
+        Returns None when the page opened, or the Help window that is shown
+        instead when no browser could be started.
+        """
+        if self.open_help_page(topic_id):
+            return None
+        return self._open_help(topic_id, focus_text=topic_id is not None)
 
     def show_shortcuts(self):
         """Ctrl+/: the shortcut table as a web page; the Help window if that fails."""
