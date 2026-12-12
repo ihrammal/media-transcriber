@@ -98,76 +98,60 @@ def _secret_read(field: str) -> str:
         return ""
 
 
+class CredentialSaveError(Exception):
+    """The preferences could not be saved without risking plaintext keys."""
+
+
 def _secret_write(field: str, value: str) -> bool:
     try:
         import vt_secrets
 
         return bool(vt_secrets.store(field, value))
-    except Exception:  # noqa: BLE001 - fall back to the plain text file
-        log.warning("the key could not be moved to Credential Manager")
+    except Exception:  # noqa: BLE001 - never fall back to plaintext
+        log.warning("the key could not be written to Credential Manager")
         return False
-
-
-def _migrate_plaintext_keys(data: dict) -> dict:
-    """Move any key left in prefs.json into Credential Manager.
-
-    Older versions (and a machine where Credential Manager was unavailable)
-    kept the key in the file.  Once it can be stored securely the file copy is
-    removed, so a single call to this function brings an old profile up to
-    date.
-    """
-    rewrite = False
-    migrated = []
-    for field in SECRET_FIELDS:
-        stored = _secret_read(field)
-        plain = str(data.get(field) or "")
-        if stored:
-            # The secure value always wins; any plain-text copy left in
-            # prefs.json is removed from the file right now.
-            data[field] = stored
-            if plain:
-                migrated.append(field)
-                rewrite = True
-            continue
-        if plain and _secret_write(field, plain):
-            # The key now lives in Credential Manager; keep returning it from
-            # this load, while the file itself gets an empty value below.
-            data[field] = _secret_read(field) or plain
-            migrated.append(field)
-            rewrite = True
-    if rewrite:
-        file_copy = dict(data)
-        for field in migrated:
-            file_copy[field] = ""
-        _write_file(file_copy)
-    return data
 
 
 def _write_file(data: dict) -> bool:
-    """Persist ``data`` as JSON, atomically, and return True on success."""
+    """Persist only non-secret preferences, atomically."""
     path = prefs_path()
+    tmp = None
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as handle:
-            json.dump(data, handle, indent=2, ensure_ascii=False)
+        with tempfile.NamedTemporaryFile(
+            dir=os.path.dirname(path), prefix="prefs-", suffix=".tmp",
+            delete=False, mode="w", encoding="utf-8",
+        ) as handle:
+            tmp = handle.name
+            json.dump({k: v for k, v in data.items() if k not in SECRET_FIELDS},
+                      handle, indent=2, ensure_ascii=False)
         os.replace(tmp, path)
         return True
-    except Exception as exc:  # noqa: BLE001 - reported to the caller, never raised
+    except Exception as exc:  # noqa: BLE001 - reported to the caller
         log.error("preferences could not be saved: %s", exc)
         return False
+    finally:
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                log.warning("could not remove the temporary preferences file")
 
 
-def load() -> dict:
-    """Return the preferences, merging the stored file over the defaults."""
+def _load() -> tuple[dict, bool]:
+    """Load prefs and migrate legacy keys. True means plaintext still remains."""
     data = dict(DEFAULTS)
-    path = prefs_path()
+    stored = {}
     try:
-        with open(path, "r", encoding="utf-8") as handle:
-            stored = json.load(handle)
+        with open(prefs_path(), "r", encoding="utf-8") as handle:
+            parsed = json.load(handle)
+        if isinstance(parsed, dict):
+            stored = parsed
+        else:
+            log.warning("preferences were not a JSON object; using the defaults")
     except FileNotFoundError:
-        # The installer may supply a smaller offline model. Respect that
-        # choice on first launch without overwriting an existing profile.
         try:
             import configparser
             import vt_install
@@ -178,40 +162,54 @@ def load() -> dict:
                 data["whisper_model"] = model
         except Exception:
             log.debug("installer model preference unavailable", exc_info=True)
-        return data
-    except Exception as exc:  # noqa: BLE001 - a broken file must never crash the app
-        log.warning("preferences could not be read (%s); using the defaults", exc)
-        return data
-    if not isinstance(stored, dict):
-        log.warning("preferences were not a JSON object; using the defaults")
-        return data
+    except Exception:  # never put file content or secret values into logs
+        log.warning("preferences could not be read; using the defaults")
+
     for key, value in stored.items():
-        if key in DEFAULTS and isinstance(value, str):
+        if key in DEFAULTS and key not in SECRET_FIELDS and isinstance(value, str):
             data[key] = value
+
+    has_legacy = False
+    can_clean = True
     for field in SECRET_FIELDS:
-        secret = _secret_read(field)
-        if secret:
-            data[field] = secret
-    return _migrate_plaintext_keys(data)
+        secure = _secret_read(field)
+        legacy = stored.get(field)
+        if isinstance(legacy, str) and legacy:
+            has_legacy = True
+            if not secure:
+                if _secret_write(field, legacy):
+                    secure = legacy
+                else:
+                    can_clean = False
+        data[field] = secure
+    if has_legacy and not (can_clean and _write_file(data)):
+        # Do not copy an old key or destroy the only remaining copy if migration failed.
+        log.warning("legacy keys could not be fully migrated to Credential Manager")
+        return data, True
+    return data, False
+
+
+def load() -> dict:
+    """Read non-secret preferences and keys from Windows Credential Manager."""
+    return _load()[0]
 
 
 def save(data: dict) -> bool:
-    """Write ``data`` (partial or complete) and return True on success.
-
-    Every API key the caller sends is handed to the Windows Credential Manager
-    and stripped from the JSON file; only when Credential Manager is
-    unavailable does the key stay in the file (the previous behaviour).
-    """
-    merged = load()
-    for key, value in (data or {}).items():
-        if key in DEFAULTS and isinstance(value, str):
-            merged[key] = value
+    """Save settings; secrets can only be written to Credential Manager."""
+    merged, legacy_left = _load()
+    if legacy_left:
+        # Avoid removing a legacy key that has not yet been safely migrated.
+        raise CredentialSaveError()
+    updates = data or {}
     for field in SECRET_FIELDS:
-        if field not in (data or {}):
-            continue  # untouched: leave whatever is stored alone
-        if _secret_write(field, str(merged.get(field, ""))):
-            merged[field] = ""
-        # else: keep the value in the file, Credential Manager unavailable
+        if field not in updates or not isinstance(updates[field], str):
+            continue
+        value = updates[field]
+        if value != merged[field] and not _secret_write(field, value):
+            raise CredentialSaveError()
+    for key, value in updates.items():
+        if key in DEFAULTS and key not in SECRET_FIELDS and isinstance(value, str):
+            merged[key] = value
     return _write_file(merged)
 
 

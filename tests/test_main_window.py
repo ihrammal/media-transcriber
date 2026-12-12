@@ -153,6 +153,35 @@ def test_timestamps_change_keeps_edited_text(window):
     vt_prefs.save({"show_timestamps": "true"})
 
 
+@pytest.mark.parametrize("bad_timestamp", [
+    "[broken --> 00:00:03,000] my unsaved edit",
+    "[00:00:04,000 --> 00:00:03,000] my unsaved edit",
+])
+def test_invalid_timestamp_toggle_preserves_edit_and_state(window, monkeypatch, bad_timestamp):
+    import vt_prefs
+    from unittest.mock import Mock
+
+    announce = Mock()
+    save = Mock()
+    monkeypatch.setattr(window, "announce", announce)
+    monkeypatch.setattr(vt_prefs, "save", save)
+    window.editor.setPlainText(bad_timestamp)
+    cursor = window.editor.textCursor()
+    cursor.setPosition(5)
+    window.editor.setTextCursor(cursor)
+    window._transcript_dirty = True
+
+    window._timestamps_act.trigger()
+
+    assert window.editor.toPlainText() == bad_timestamp
+    assert window.editor.textCursor().position() == 5
+    assert window._transcript_dirty
+    assert window.show_timestamps and window.timestamps_check.isChecked()
+    assert window._timestamps_act.isChecked()
+    announce.assert_called_once()
+    save.assert_not_called()
+
+
 def test_combo_contents(window):
     tasks = [window.task_combo.itemData(i) for i in range(window.task_combo.count())]
     assert tasks == ["transcribe", "translate"]

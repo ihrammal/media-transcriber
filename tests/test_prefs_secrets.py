@@ -55,14 +55,43 @@ def test_plain_text_key_is_migrated_on_load(profile, fake_secrets):
     assert vt_prefs.key_for("gemini") == "AIza-old-key"
 
 
-def test_without_credential_manager_the_key_stays_in_the_file(profile, monkeypatch):
-    import vt_secrets
+def test_unrelated_preferences_do_not_persist_secure_keys(profile, fake_secrets):
+    assert vt_prefs.save({"openai_api_key": "synthetic-not-a-real-key"})
+    assert vt_prefs.save({"show_timestamps": "false"})
+    with open(vt_prefs.prefs_path(), encoding="utf-8") as file:
+        assert set(json.load(file)).isdisjoint(vt_prefs.SECRET_FIELDS)
+    assert vt_prefs.key_for("openai") == "synthetic-not-a-real-key"
 
+
+def test_without_credential_manager_no_plaintext_fallback(profile, monkeypatch):
+    import vt_secrets
+    import pytest
+
+    assert vt_prefs.save({"whisper_model": "base"})
     monkeypatch.setattr(vt_secrets, "is_available", lambda: False)
-    vt_prefs.save({"openai_api_key": "sk-plain-fallback"})
-    on_disk = json.load(open(vt_prefs.prefs_path(), encoding="utf-8"))
-    assert on_disk["openai_api_key"] == "sk-plain-fallback"
-    assert vt_prefs.key_for("openai") == "sk-plain-fallback"
+    with pytest.raises(vt_prefs.CredentialSaveError):
+        vt_prefs.save({"openai_api_key": "synthetic-not-a-real-key", "whisper_model": "small"})
+    with open(vt_prefs.prefs_path(), encoding="utf-8") as file:
+        written = json.load(file)
+    assert set(written).isdisjoint(vt_prefs.SECRET_FIELDS)
+    assert written["whisper_model"] == "base"
+    assert vt_prefs.key_for("openai") == ""
+    assert vt_prefs.save({"whisper_model": "small"})
+
+
+def test_failed_legacy_migration_does_not_rewrite_or_use_the_only_copy(profile, monkeypatch):
+    import vt_secrets
+    import pytest
+    from pathlib import Path
+
+    path = Path(vt_prefs.prefs_path())
+    original = json.dumps({"gemini_api_key": "synthetic-legacy-value", "whisper_model": "base"})
+    path.write_text(original, encoding="utf-8")
+    monkeypatch.setattr(vt_secrets, "is_available", lambda: False)
+    assert vt_prefs.key_for("gemini") == ""
+    with pytest.raises(vt_prefs.CredentialSaveError):
+        vt_prefs.save({"whisper_model": "small"})
+    assert path.read_text(encoding="utf-8") == original
 
 
 def test_validate_reports_missing_and_silly_keys():

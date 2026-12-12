@@ -133,3 +133,19 @@ def test_saved_preferences_update_main_window_and_menus(qapp, profile, fake_secr
     assert window.open_button.accessibleDescription() == ""
     window.deleteLater()
     qapp.processEvents()
+
+
+def test_credential_error_keeps_settings_open_and_shows_localized_message(qapp, profile, monkeypatch):
+    from unittest.mock import Mock
+    from PySide6.QtWidgets import QMessageBox
+    import vt_prefs
+    from vt_settings import SettingsDialog
+
+    dialog = SettingsDialog(lang="ar")
+    warn = Mock()
+    monkeypatch.setattr(QMessageBox, "warning", warn)
+    monkeypatch.setattr(vt_prefs, "save", Mock(side_effect=vt_prefs.CredentialSaveError))
+    dialog._on_save()
+    warn.assert_called_once_with(dialog, dialog.t("title_settings_error"), dialog.t("err_secure_prefs_save"))
+    assert not getattr(dialog, "saved_data", None)
+    dialog.close()

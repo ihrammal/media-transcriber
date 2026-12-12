@@ -39,7 +39,11 @@ Keys live in the Windows Credential Manager, under the target name
 `VidTrans/`. They are read only when a request is made, shown masked in the
 preferences dialog, never written into `prefs.json`, and never written into
 the log. Older plain text copies found in an old `prefs.json` are moved into
-the credential store on first load and then removed from the file.
+the credential store when possible, then removed from the file. If secure
+storage or cleanup fails, the original settings file is left untouched rather
+than rewritten with a secret or losing the only copy. Settings reports the
+problem on save. Do not share that file; restore access to Credential Manager
+and try again.
 
 If you find a path where a key can leak, that is a security problem, whatever
 the file or the screen.

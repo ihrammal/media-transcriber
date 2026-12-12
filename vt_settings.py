@@ -471,7 +471,12 @@ class SettingsDialog(QDialog):
                 problems = []
             else:
                 return
-        if not vt_prefs.save(data):
+        try:
+            saved = vt_prefs.save(data)
+        except vt_prefs.CredentialSaveError:
+            QMessageBox.warning(self, self.t("title_settings_error"), self.t("err_secure_prefs_save"))
+            return
+        if not saved:
             QMessageBox.warning(
                 self,
                 self.t("title_settings_error"),

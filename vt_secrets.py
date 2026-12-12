@@ -12,8 +12,8 @@ same store the system uses for saved passwords), scoped to the current user:
 
 Everything degrades gracefully: if Credential Manager is unavailable (a very
 locked down machine, a non Windows test run), :func:`is_available` returns
-``False`` and the callers fall back to their previous behaviour instead of
-losing the key or raising an exception.
+``False`` and the caller can report a settings error without saving a key
+in plaintext.
 """
 
 from __future__ import annotations

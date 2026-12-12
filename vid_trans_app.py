@@ -1357,17 +1357,12 @@ class MainWindow(QMainWindow):
             subs = self.read_subtitles_from_editor(confirm=False)
             if subs is not None:
                 self.subtitles = subs
-        except ValueError:
-            pass  # malformed text stays untouched until it is fixed
+        except ValueError as exc:
+            self._sync_timestamp_controls()
+            self.announce(str(exc))
+            return
         self.show_timestamps = bool(checked)
-        block = self.timestamps_check.blockSignals(True)
-        self.timestamps_check.setChecked(bool(checked))
-        self.timestamps_check.blockSignals(block)
-        act = getattr(self, "_timestamps_act", None)
-        if act is not None:
-            block = act.blockSignals(True)
-            act.setChecked(bool(checked))
-            act.blockSignals(block)
+        self._sync_timestamp_controls()
         try:
             import vt_prefs
 
@@ -1381,6 +1376,15 @@ class MainWindow(QMainWindow):
         self.announce(
             self.t("msg_timestamps_on") if checked else self.t("msg_timestamps_off")
         )
+
+    def _sync_timestamp_controls(self):
+        for control in (self.timestamps_check, getattr(self, "_timestamps_act", None)):
+            if control is not None:
+                blocked = control.blockSignals(True)
+                try:
+                    control.setChecked(self.show_timestamps)
+                finally:
+                    control.blockSignals(blocked)
 
     def _set_a11y(self, key, value):
         try:
