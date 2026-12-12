@@ -33,6 +33,9 @@ class BatchDialog(QDialog):
         scroll = QScrollArea(self)
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        # The scroll area is only a frame: as a Tab stop it was read as an
+        # unnamed control before the recordings list.
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         page = QWidget(scroll)
         scroll.setWidget(page)
         root.addWidget(scroll)

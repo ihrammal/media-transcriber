@@ -2232,14 +2232,17 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, self.t("title_settings_error"), str(exc))
             return
         dlg = QDialog(self)
-        dlg.setWindowTitle(self.t("act_license"))
-        dlg.setAccessibleName(self.t("act_license"))
+        # The menu label carries an access letter ("&"); a window title must not,
+        # or a screen reader reads it as "License A and greement".
+        title = self.t("act_license").replace("&", "")
+        dlg.setWindowTitle(title)
+        dlg.setAccessibleName(title)
         dlg.setModal(True)
         layout = QVBoxLayout(dlg)
         browser = QTextBrowser()
         browser.setReadOnly(True)
         browser.setPlainText(text)
-        browser.setAccessibleName(self.t("act_license"))
+        browser.setAccessibleName(title)
         layout.addWidget(browser, 1)
         close_button = QPushButton(self.t("btn_close"))
         close_button.setAccessibleName(self.t("btn_close"))
