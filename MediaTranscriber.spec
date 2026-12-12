@@ -117,6 +117,7 @@ a = Analysis(
         'vt_secrets',
         'vt_e2e',
         'vt_help',
+        'vt_help_pages',
         # Pro edition: licence check, trial, Pro features and their strings.
         'vt_ed25519',
         'vt_license',

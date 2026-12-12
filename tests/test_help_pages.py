@@ -194,7 +194,7 @@ def test_the_help_dialog_shows_contents_and_text(window):
         QApplication.processEvents()
 
 
-def test_enter_on_a_topic_keeps_the_focus_in_the_text(window):
+def test_enter_on_a_topic_opens_its_web_page(window, opened_help_pages):
     """Return must open the topic, not click a hidden default button.
 
     A QDialog turns Enter on a list into a click on its default push
@@ -222,11 +222,12 @@ def test_enter_on_a_topic_keeps_the_focus_in_the_text(window):
         QTest.keyClick(contents, Qt.Key.Key_Return)
         QApplication.processEvents()
         assert text.toPlainText() == topics[3]["body"], "the topic must open"
-        assert dlg.focusWidget() is text, (
-            "Enter must open the topic and keep the focus in the text"
+        assert opened_help_pages[-1].endswith(topics[3]["id"] + ".html"), (
+            "Enter must open the topic as a web page"
         )
 
         # Escape inside the text still walks back to the contents
+        text.setFocus()
         QTest.keyClick(text, Qt.Key.Key_Escape)
         QApplication.processEvents()
         assert dlg.focusWidget() is contents
@@ -253,9 +254,7 @@ def test_enter_on_a_topic_keeps_the_focus_in_the_text(window):
         results.setFocus()
         QTest.keyClick(results, Qt.Key.Key_Return)
         QApplication.processEvents()
-        assert dlg.focusWidget() is text, (
-            "Enter on a search result must keep the focus in the text"
-        )
+        assert len(opened_help_pages) == 2, "Enter on a result opens its page"
         opened = [t for t in topics if t["body"] == text.toPlainText()]
         assert opened, "the selected result must be shown"
     finally:
@@ -330,7 +329,7 @@ def test_the_shortcut_dialog_opens_on_the_shortcut_topic_in_words(window):
     from PySide6.QtWidgets import QApplication
     import vt_help
 
-    dlg = window.show_shortcuts()
+    dlg = window._open_help("shortcuts", focus_text=True)
     try:
         assert dlg.windowTitle() == window.t("help_title_shortcuts")
         contents, text = _contents_and_text(dlg, window)
@@ -392,3 +391,70 @@ def test_the_about_page_stays_a_single_page(window):
         dlg.hide()
         dlg.deleteLater()
         QApplication.processEvents()
+
+
+def test_enter_falls_back_to_the_text_when_no_browser_starts(window, monkeypatch):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QApplication
+    import vt_help
+
+    monkeypatch.setattr(vt_help, "open_html", lambda path: False)
+    dlg = window._open_help()
+    try:
+        contents, text = _contents_and_text(dlg, window)
+        contents.setCurrentRow(2)
+        contents.setFocus()
+        QTest.keyClick(contents, Qt.Key.Key_Return)
+        QApplication.processEvents()
+        assert dlg.focusWidget() is text
+    finally:
+        dlg.hide()
+        dlg.deleteLater()
+        QApplication.processEvents()
+
+
+def test_shortcuts_open_as_a_web_page_with_a_table(window, opened_help_pages):
+    import io
+
+    assert window.show_shortcuts() is None
+    page = opened_help_pages[-1]
+    assert page.endswith("shortcuts.html")
+    with io.open(page, encoding="utf-8") as handle:
+        html = handle.read()
+    assert "<table>" in html and "Control plus O" in html and "F5" in html
+    assert 'href="index.html"' in html, "every page links back to the contents"
+
+
+def test_contents_page_links_every_topic_and_contact_links_work(window, opened_help_pages):
+    import io
+    import os
+    import re
+
+    window.open_help_page(None)
+    index = opened_help_pages[-1]
+    with io.open(index, encoding="utf-8") as handle:
+        links = re.findall(r'<a href="([^"]+)">', handle.read())
+    assert len(links) == len(TOPICS)
+    for link in links:
+        assert os.path.isfile(os.path.join(os.path.dirname(index), link)), link
+    window.open_help_page("contact")
+    with io.open(opened_help_pages[-1], encoding="utf-8") as handle:
+        contact = handle.read()
+    assert 'href="mailto:' in contact and 'href="https://' in contact
+
+
+def test_arabic_help_pages_read_right_to_left(qapp, profile, opened_help_pages):
+    import io
+    import media_transcriber_app
+
+    win = media_transcriber_app.MainWindow("ar")
+    try:
+        win.show_shortcuts()
+        with io.open(opened_help_pages[-1], encoding="utf-8") as handle:
+            html = handle.read()
+        assert '<html lang="ar" dir="rtl">' in html
+        assert win.t("help_col_keys") in html
+    finally:
+        win.deleteLater()
+        qapp.processEvents()

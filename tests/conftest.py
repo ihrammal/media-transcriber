@@ -95,3 +95,14 @@ def fake_license_registry(monkeypatch):
                         lambda name, value: values.__setitem__(name, str(value)) or True)
     monkeypatch.setattr(vt_license, "_registry_delete", lambda name: values.pop(name, None))
     return values
+
+
+@pytest.fixture(autouse=True)
+def opened_help_pages(monkeypatch):
+    """Help pages are never opened in a real browser by the tests: the
+    paths that would have been opened are collected here instead."""
+    import vt_help
+
+    opened = []
+    monkeypatch.setattr(vt_help, "open_html", lambda path: opened.append(path) or True)
+    return opened

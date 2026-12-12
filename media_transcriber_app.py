@@ -1392,6 +1392,10 @@ class MainWindow(QMainWindow):
         hint.setWordWrap(True)
         hint.setAccessibleName(self.t("help_hint"))
         left.addWidget(hint)
+        web_button = QPushButton(self.t("help_open_web"))
+        web_button.setAccessibleName(self.t("help_open_web"))
+        web_button.setAccessibleDescription(self.t("help_open_web_d"))
+        left.addWidget(web_button)
         back_button = QPushButton(self.t("help_back"))
         back_button.setAccessibleName(self.t("help_back"))
         left.addWidget(back_button)
@@ -1404,7 +1408,7 @@ class MainWindow(QMainWindow):
         # swallow it, click itself and pull the focus away from the text the
         # user just asked to read.  No button in this dialog may act as the
         # default.
-        for button in (search_button, back_button, close_button):
+        for button in (search_button, web_button, back_button, close_button):
             button.setAutoDefault(False)
             button.setDefault(False)
 
@@ -1446,7 +1450,20 @@ class MainWindow(QMainWindow):
                 open_topic(item.data(Qt.ItemDataRole.UserRole))
 
         def on_topic_activated(item):
-            open_topic(item.data(Qt.ItemDataRole.UserRole), focus=True)
+            # Enter opens the topic as a web page: in the plain text area a
+            # screen reader read only the line the cursor was on, so a topic
+            # sounded like one sentence and the shortcut list seemed missing.
+            tid = item.data(Qt.ItemDataRole.UserRole)
+            open_topic(tid)
+            if not self.open_help_page(tid):
+                open_topic(tid, focus=True)
+
+        def open_current_in_browser():
+            item = contents.currentItem()
+            tid = item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+            self.open_help_page(tid)
+
+        web_button.clicked.connect(open_current_in_browser)
 
         contents.currentRowChanged.connect(on_row_changed)
         contents.itemActivated.connect(on_topic_activated)
@@ -1525,7 +1542,31 @@ class MainWindow(QMainWindow):
         return self._open_help()
 
     def show_shortcuts(self):
+        """Ctrl+/: the shortcut table as a web page; the Help window if that fails."""
+        if self.open_help_page("shortcuts"):
+            return None
         return self._open_help("shortcuts", focus_text=True)
+
+    def open_help_page(self, topic_id=None):
+        """Open one Help topic (or the contents) as a page in the web browser.
+
+        True when the browser was started.  The pages are written from the
+        same topic files as the Help window, in the interface language, with
+        the contents, the previous and next topic and every address as links.
+        """
+        import vt_help
+        import vt_help_pages
+
+        try:
+            path = vt_help_pages.page_for(self.current_lang, self, topic_id)
+        except Exception:  # noqa: BLE001 - a read-only data folder
+            self.announce(self.t("msg_help_file_missing"))
+            return False
+        if not vt_help.open_html(path):
+            self.announce(self.t("msg_help_file_missing"))
+            return False
+        self.announce(self.t("help_opening_web"))
+        return True
 
     def open_guide_file(self):
         return self._open_help_file("guide")
