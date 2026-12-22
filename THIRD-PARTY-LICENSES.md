@@ -17,7 +17,7 @@ The versions are the ones pinned in `requirements.txt`.
   accessibility layer. Qt libraries retain their individual licences.
 - faster-whisper 1.2.1, MIT. The offline speech recognition.
 - ctranslate2 4.8.2, MIT. The inference engine faster-whisper runs on.
-- av 18.1.0, BSD-3-Clause. Video and audio reading.
+- av 18.1.1, BSD-3-Clause. Video and audio reading.
 - srt 3.5.3, MIT. Reading and writing `.srt` caption files.
 - deep-translator 1.11.4, MIT. The free online translation engine.
 - requests 2.34.2, Apache-2.0. Talking to the OpenAI, Groq and Gemini APIs.

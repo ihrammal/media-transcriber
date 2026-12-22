@@ -113,10 +113,17 @@ def check_for_update():
 
     tag = data.get("tag_name", "")
     download_url = ""
+    preferred_url = ""
     for asset in data.get("assets", []):
-        if asset.get("name", "").lower().endswith(".exe"):
-            download_url = asset.get("browser_download_url", "")
-            break
+        name = (asset.get("name") or "").lower()
+        url = asset.get("browser_download_url", "")
+        if not url or not name.endswith(".exe") or "_qa" in name:
+            continue
+        if "accessiblemediatranscriber" in name and not preferred_url:
+            preferred_url = url
+        elif not download_url:
+            download_url = url
+    download_url = preferred_url or download_url
 
     return {
         "available": parse_version(tag) > parse_version(APP_VERSION),

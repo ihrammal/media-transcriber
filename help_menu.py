@@ -233,7 +233,6 @@ def _get_bridge():
 def check_on_startup(window):
     """Quiet check: speaks up only if a newer version exists."""
     if uc.should_auto_check():
-        uc.mark_checked()
         run_check(window, True)
 
 
@@ -244,6 +243,7 @@ def run_check(window, silent=False):
     def worker():
         try:
             payload = uc.check_for_update()
+            uc.mark_checked()
         except RuntimeError as error:
             payload = error
         bridge.finished.emit(window, payload, silent)
