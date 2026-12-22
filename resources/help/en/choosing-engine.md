@@ -12,7 +12,7 @@ Automatic is the safe default. It remembers the engine that worked last time and
 The Models menu downloads Tiny, Base, Small, Medium, Large v3 and Turbo. Larger models generally use more memory; compare their results on your recordings. Choose the active model in App Settings. Model status (Control plus 0) reports what is on disk and how much space it takes.
 
 
-Version 1.4.0 offers Tiny, Base and Small in Custom installation, or you can omit the offline model for API-only use. Express installs Base. Choose Local in App Settings to transcribe without an API key or internet connection after installing a model.
+Version 1.4.1 offers Tiny, Base and Small in Custom installation, or you can omit the offline model for API-only use. Express installs Base. Choose Local in App Settings to transcribe without an API key or internet connection after installing a model.
 
 
 ## Offline transcription and online translation

@@ -1,3 +1,23 @@
+# Accessible Media Transcriber 1.4.1 — maintenance and update improvements
+
+## English — 1.4.1
+
+- Upgraded `av` from yanked 18.1.0 to 18.1.1 to fix a memory corruption bug
+  when decoding audio with custom channel layouts.
+- Automatic updates now download the installer in-app, verify its SHA-256
+  fingerprint before launching it, skip `_QA` installer assets, and retry
+  after offline launches instead of waiting 24 hours.
+
+## العربية — 1.4.1
+
+- ترقية مكتبة `av` من الإصدار المسحوب 18.1.0 إلى 18.1.1 لإصلاح خلل في الذاكرة
+  عند فك ترميز الصوت بتخطيطات قنوات مخصصة.
+- أصبحت التحديثات التلقائية تنزّل برنامج التثبيت داخل التطبيق وتتحقق من بصمة
+  SHA-256 قبل تشغيله، وتتجاهل ملفات الاختبار `_QA`، وتعيد المحاولة بعد البدء
+  دون اتصال بالإنترنت بدلًا من الانتظار 24 ساعة.
+
+---
+
 # Accessible Media Transcriber 1.4.0 — Pro edition
 
 ## English — 1.4.0

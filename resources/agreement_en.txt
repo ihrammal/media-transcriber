@@ -1,6 +1,6 @@
 Accessible Media Transcriber USER AGREEMENT
 Audio and video transcription, translation and subtitling application
-Application version 1.4.0 - Effective date: 17 November 2026
+Application version 1.4.1 - Effective date: 17 November 2026
 Copyright (c) Iman Rammal. All rights reserved.
 
 PLEASE READ THIS AGREEMENT CAREFULLY BEFORE INSTALLING, COPYING OR USING

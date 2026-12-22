@@ -217,6 +217,7 @@ class _Bridge(QObject):
     """Hands a result from the background thread back to the Qt main thread."""
 
     finished = Signal(object, object, bool)
+    downloaded = Signal(object, object, object)
 
 
 _bridge = None
@@ -227,6 +228,7 @@ def _get_bridge():
     if _bridge is None:
         _bridge = _Bridge()
         _bridge.finished.connect(_show_result)
+        _bridge.downloaded.connect(_show_download_result)
     return _bridge
 
 
@@ -251,6 +253,50 @@ def run_check(window, silent=False):
     threading.Thread(target=worker, daemon=True).start()
 
 
+def _download_in_background(window, info):
+    t = window.t
+    bridge = _get_bridge()
+    if hasattr(window, "announce"):
+        window.announce(t("update_downloading", latest=info["latest"]))
+    target = os.path.join(
+        uc.user_data_dir(),
+        "updates",
+        f"AccessibleMediaTranscriber_Setup_{info['latest']}.exe",
+    )
+
+    def worker():
+        try:
+            path = uc.download_update(info, target)
+            bridge.downloaded.emit(window, path, None)
+        except Exception as error:
+            bridge.downloaded.emit(window, None, error)
+
+    threading.Thread(target=worker, daemon=True).start()
+
+
+def _show_download_result(window, path, error):
+    t = window.t
+    try:
+        if error is not None:
+            QMessageBox.warning(window, t("update_title"), t("update_download_failed"))
+            return
+        box = QMessageBox(window)
+        box.setWindowTitle(t("update_verified_title"))
+        box.setText(t("update_verified_body"))
+        box.setIcon(QMessageBox.Icon.Information)
+        install = box.addButton(t("update_install_now"), QMessageBox.ButtonRole.AcceptRole)
+        box.addButton(t("update_later"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(install)
+        box.exec()
+        if box.clickedButton() is install:
+            try:
+                uc.launch_installer(path)
+            except Exception:
+                QMessageBox.warning(window, t("update_title"), t("update_launch_failed"))
+    except RuntimeError:
+        pass
+
+
 def _show_result(window, payload, silent):
     t = window.t
     try:
@@ -270,6 +316,8 @@ def _show_result(window, payload, silent):
             return
 
         message = t("update_offer", latest=info["latest"], current=info["current"])
+        if not info.get("can_verify"):
+            message += "\n\n" + t("update_unverified")
         notes = info["notes"]
         if "## العربية" in notes:
             english, arabic = notes.split("## العربية", 1)
@@ -288,7 +336,10 @@ def _show_result(window, payload, silent):
         box.setDefaultButton(download)
         box.exec()
         if box.clickedButton() is download:
-            webbrowser.open(info["download_url"] or info["page_url"])
+            if info.get("can_verify"):
+                _download_in_background(window, info)
+            else:
+                webbrowser.open(info["download_url"] or info["page_url"])
     except RuntimeError:
         # The window was closed while the request was running.
         pass

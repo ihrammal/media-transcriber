@@ -34,7 +34,7 @@ APP_NAME = "Accessible Media Transcriber"
 PREVIOUS_APP_NAME = "Accessible Video Transcriber"
 LEGACY_APP_NAME = "VidTrans"
 APP_DISPLAY_NAME = "Accessible Media Transcriber"
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
 LOG_FILENAME = "media-transcriber.log"
 MAX_LOG_BYTES = 1_000_000
 

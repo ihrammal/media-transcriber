@@ -22,14 +22,52 @@ def test_update_feed_accepts_renamed_installer(monkeypatch, installed, available
 
 def test_update_feed_detects_four_part_bugfix_release(monkeypatch):
     import update_checker
+    digest = 'a' * 64
     download = 'https://github.com/ihrammal/media-transcriber/releases/download/v1.4.0.1/AccessibleMediaTranscriber_Setup_1.4.0.1.exe'
     feed = {'tag_name': 'v1.4.0.1', 'body': 'Bug fix',
-            'assets': [{'name': 'AccessibleMediaTranscriber_Setup_1.4.0.1.exe', 'browser_download_url': download}]}
+            'assets': [{'name': 'AccessibleMediaTranscriber_Setup_1.4.0.1.exe',
+                        'browser_download_url': download,
+                        'digest': f'sha256:{digest}', 'size': 42}]}
     monkeypatch.setattr(update_checker, 'APP_VERSION', '1.4.0')
     monkeypatch.setattr(update_checker.urllib.request, 'urlopen', lambda *a, **k: io.BytesIO(json.dumps(feed).encode()))
     result = update_checker.check_for_update()
     assert result['available'] is True
     assert result['latest'] == '1.4.0.1'
+    assert result['sha256'] == digest
+    assert result['size'] == 42
+    assert result['can_verify'] is True
+
+
+def test_download_update_verifies_sha256_and_discards_mismatch(tmp_path, monkeypatch):
+    import hashlib
+    import update_checker
+
+    class FakeResponse:
+        def __init__(self, chunks, status=200):
+            self._chunks = list(chunks)
+            self.status = status
+        def read(self, _size=-1):
+            return self._chunks.pop(0) if self._chunks else b""
+        def __enter__(self):
+            return self
+        def __exit__(self, *_args):
+            return False
+
+    body = b"installer-" + b"bytes"
+    digest = hashlib.sha256(body).hexdigest()
+    info = {'download_url': 'https://example.com/setup.exe', 'sha256': digest}
+    target = tmp_path / 'setup.exe'
+    monkeypatch.setattr(update_checker.urllib.request, 'urlopen', lambda *a, **k: FakeResponse([b'installer-', b'bytes']))
+    assert update_checker.download_update(info, target) == str(target)
+    assert target.read_bytes() == body
+    assert not (tmp_path / 'setup.exe.part').exists()
+
+    bad = tmp_path / 'bad.exe'
+    monkeypatch.setattr(update_checker.urllib.request, 'urlopen', lambda *a, **k: FakeResponse([b'wrong']))
+    with pytest.raises(RuntimeError, match='SHA-256'):
+        update_checker.download_update(info, bad)
+    assert not bad.exists()
+    assert not (tmp_path / 'bad.exe.part').exists()
 
 
 def test_startup_check_respects_saved_choice_and_daily_interval(profile, monkeypatch):

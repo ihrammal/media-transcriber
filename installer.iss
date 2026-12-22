@@ -5,7 +5,7 @@
 ; old per-user copy can be found and removed. Keep the single braces here.
 
 #define AppName "Accessible Media Transcriber"
-#define AppVersion "1.4.0"
+#define AppVersion "1.4.1"
 #define AppPublisher "Iman Rammal"
 #define ExeName "AccessibleMediaTranscriber.exe"
 #ifndef DistFolder
