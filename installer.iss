@@ -35,6 +35,8 @@ DefaultDirName={autopf}\{#AppName}
 DefaultGroupName={#AppName}
 DisableProgramGroupPage=yes
 DisableDirPage=no
+UsePreviousAppDir=yes
+UsePreviousTasks=yes
 AllowNoIcons=no
 UninstallDisplayIcon={app}\{#ExeName}
 LicenseFile=resources\agreement_en.txt
@@ -161,8 +163,14 @@ Type: files; Name: "{autoprograms}\Accessible Video Transcriber\Accessible Video
 
 [Run]
 Filename: "{app}\{#ExeName}"; Description: "{cm:Launch}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; Flags: nowait; Check: ShouldRelaunch
 
 [Code]
+function ShouldRelaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
 var
   InstallModePage: TInputOptionWizardPage;
   ExpressDir: String;

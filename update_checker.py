@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -207,8 +208,31 @@ def download_update(info, destination, timeout=300.0):
     return destination
 
 
-def launch_installer(path):
-    """Start the verified installer."""
+def launch_installer(path, *, silent=False, relaunch=False, log_path=None):
+    """Start the verified installer, silently and with auto-relaunch when requested."""
     if not os.path.isfile(path):
         raise RuntimeError("The downloaded installer could not be found.")
-    os.startfile(path)
+    if not silent:
+        os.startfile(path)
+        return
+    args = [
+        os.fspath(path),
+        "/VERYSILENT",
+        "/SUPPRESSMSGBOXES",
+        "/NORESTART",
+        "/CLOSEAPPLICATIONS",
+    ]
+    if log_path is not None:
+        log_dir = os.path.dirname(os.fspath(log_path))
+        if log_dir:
+            os.makedirs(log_dir, exist_ok=True)
+        args.append(f"/LOG={log_path}")
+    if relaunch:
+        args.append("/RELAUNCH=1")
+    creationflags = 0
+    if os.name == "nt":
+        creationflags = (
+            getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
+        )
+    subprocess.Popen(args, cwd=os.path.dirname(os.fspath(path)) or None, close_fds=True, creationflags=creationflags)

@@ -96,3 +96,19 @@ def test_old_log_file_is_removed(profile):
     vt_bootstrap._remove_legacy_logs()
     assert not os.path.exists(old)
     assert vt_bootstrap.log_path().endswith("media-transcriber.log")
+
+
+def test_launch_installer_silent_passes_relaunch_flags(tmp_path, monkeypatch):
+    from unittest import mock
+    import update_checker
+
+    installer = tmp_path / "AccessibleMediaTranscriber_Setup_1.4.1.exe"
+    installer.write_bytes(b"exe")
+    log_path = tmp_path / "logs" / "update.log"
+    with mock.patch("update_checker.subprocess.Popen") as popen:
+        update_checker.launch_installer(installer, silent=True, relaunch=True, log_path=log_path)
+    args = popen.call_args.args[0]
+    assert args[0] == str(installer)
+    for flag in ("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/RELAUNCH=1"):
+        assert flag in args
+    assert f"/LOG={log_path}" in args

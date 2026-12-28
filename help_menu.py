@@ -233,8 +233,8 @@ def _get_bridge():
 
 
 def check_on_startup(window):
-    """Quiet check: speaks up only if a newer version exists."""
-    if uc.should_auto_check():
+    """Quiet check on startup: speaks up only if a newer version exists."""
+    if uc.load_settings().get("auto_check", True):
         run_check(window, True)
 
 
@@ -280,19 +280,15 @@ def _show_download_result(window, path, error):
         if error is not None:
             QMessageBox.warning(window, t("update_title"), t("update_download_failed"))
             return
-        box = QMessageBox(window)
-        box.setWindowTitle(t("update_verified_title"))
-        box.setText(t("update_verified_body"))
-        box.setIcon(QMessageBox.Icon.Information)
-        install = box.addButton(t("update_install_now"), QMessageBox.ButtonRole.AcceptRole)
-        box.addButton(t("update_later"), QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(install)
-        box.exec()
-        if box.clickedButton() is install:
-            try:
-                uc.launch_installer(path)
-            except Exception:
-                QMessageBox.warning(window, t("update_title"), t("update_launch_failed"))
+        log_path = os.path.join(os.path.dirname(os.fspath(path)), "update.log")
+        window._updating = True
+        try:
+            uc.launch_installer(path, silent=True, relaunch=True, log_path=log_path)
+        except Exception:
+            window._updating = False
+            QMessageBox.warning(window, t("update_title"), t("update_launch_failed"))
+            return
+        window.close()
     except RuntimeError:
         pass
 

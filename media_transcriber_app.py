@@ -2732,6 +2732,9 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.save_recovery()
+        if getattr(self, "_updating", False):
+            event.accept()
+            return
         batch = getattr(self, "_batch_dialog", None)
         if batch is not None and batch.running:
             batch.stop_queue()
